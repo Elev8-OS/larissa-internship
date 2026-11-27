@@ -111,9 +111,13 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:5
 .hint{font-size:14px;color:var(--muted);margin-top:14px}
 
 /* journey */
-.rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 18px;scrollbar-color:var(--moss) var(--line);margin-top:26px}
-.step{flex:0 0 min(250px,78%);scroll-snap-align:start;background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.rail{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:26px}
+@media(max-width:860px){.rail{grid-template-columns:1fr 1fr}}
+@media(max-width:360px){.rail{grid-template-columns:1fr}}
+.step{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
 .step.now{background:var(--moss);color:var(--paper);border-color:var(--moss)}
+.step.now{grid-column:span 2}
+@media(max-width:860px){.step.now{grid-column:1/-1}}
 .step .when{font-family:var(--display);font-weight:800;font-size:14px;color:var(--moss);margin-bottom:6px}
 .step.now .when{color:var(--paddy)}
 .step h3{font-size:20px;margin-bottom:4px}
@@ -137,9 +141,10 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:5
 .note{margin-top:26px;color:#C5DABB;font-size:15px;max-width:68ch}
 
 /* langs */
-.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:28px}
-.lang{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px}
-.lang b{display:block;font-family:var(--display);font-size:26px;line-height:1}
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:28px}
+.lang{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px;display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:0;align-content:start}
+@supports not (grid-template-rows:subgrid){.lang{display:block}.lang b{min-height:2.1em}}
+.lang b{display:block;font-family:var(--display);font-size:clamp(20px,2.3vw,24px);line-height:1.1}
 .lang .lv{font-size:14px;font-weight:600;color:var(--moss);margin:6px 0 12px;display:block}
 .meter{display:flex;gap:4px;margin-bottom:12px}
 .meter i{flex:1;height:7px;border-radius:4px;background:var(--line)}
@@ -460,18 +465,18 @@ footer ul{padding-left:18px;margin:8px 0 0}
     cta1:"Message me on WhatsApp",cta2:"Send an email",cta1short:"WhatsApp",cta2short:"Email",
     fab:"Chat on WhatsApp",share_btn:"Send to a colleague",for_label:"Prepared for {s}",share_text:"Have you seen this? A Swiss teacher in training with native Bahasa and German, English C1, offering a two-week internship in Bali (1–14 Feb 2027) at no cost to the school. She would be perfect for our school:",ai_eye:"Full transparency",ai_h:"Yes, I built this page with AI, and I am proud of it.",ai_p1:"The experiences on this page are mine. I asked an AI assistant to help with structure, design and wording, and it saved me hours.",ai_p2:"These tools will shape how teachers work and how the next generation learns. I do not want to look away. I want to understand them, use them wisely and one day teach children to use them critically, creatively and responsibly. I plan to be at the front of that, not behind it.",dl_h:"Prefer the classic route?",dl_p:"Formal CV and cover letter, ready to print, file or forward to your admin team.",dl_cv:"CV (PDF)",dl_le:"Cover letter (PDF)",dl_more:"Other languages:",dl_edit:"Editable Word version of the letter:",for_e:"Written for you",for_h:"Why {s}?",priv:"Anonymous visit statistics only: no cookies, no personal data.",vtag:"Teaching English in Bali",sound_on:"Sound on",sound_off:"Sound off",
     s1:"years working with children",s2:"teaching internships in Swiss schools",s3:"languages",s4:"cost to your school",
-    why_eye:"Why say yes",why_h:"A trainee who takes responsibility from day one.",
-    c1h:"She leads",c1p:"Four teaching internships and regular substitute teaching in Swiss schools. I take over a class and run it.",
+    why_eye:"Why say yes",why_h:"I take responsibility from day one.",
+    c1h:"I lead",c1p:"Four teaching internships and regular substitute teaching in Swiss schools. I take over a class and run it.",
     c2h:"Three languages",c2p:"German and Bahasa Indonesia native, English C1 (Cambridge), French B2. I reach the child, the parent and the team.",
     c3h:"Bali-tested",c3p:"I designed and taught a six-week English programme for around 40 colleagues in Bali.",
     c4h:"Zero effort",c4p:"One supervising teacher, two signatures. Unpaid. No obligations for your school.",
     b_eye:"In action",b_h:"Watch me teach in Bali.",b_lede:"Short clips from English sessions I ran for a team in Bali.",
     v1:"Small-group session",v2:"Outdoor session by the pool",v3:"Whole-team session",hint:"Tap a video to hear it.",
     j_eye:"The path",j_h:"Six years of steps toward the classroom.",
-    t_eye:"Swiss teacher training",t_h:"How Swiss teachers are trained.",t_lede:"Larissa's route, step by step.",
+    t_eye:"Swiss teacher training",t_h:"How Swiss teachers are trained.",t_lede:"My route, step by step.",
     p1b:"Education-track school",p1s:"Fachmittelschule Olten, 2021 to 2024.",
     p2b:"Fachmaturität Pädagogik",p2s:"One year in Solothurn, 2025. It gives direct admission to teacher training.",
-    p3b:"Bachelor at PHSG",p3s:"St. Gallen University of Teacher Education. She is in semester 3 of 6.",
+    p3b:"Bachelor at PHSG",p3s:"St. Gallen University of Teacher Education. I am in semester 3 of 6.",
     p4b:"Teaching diploma",p4s:"A Bachelor of Arts and a diploma recognised under national rules, valid across Switzerland.",
     f1:"semesters, full-time",f2:"ECTS credits",f3:"ECTS of teaching practice",
     note:"Swiss teacher education is not sorted into league tables. Quality rests on national recognition rules and a degree spent largely in real classrooms. PHSG is a public university of teacher education in the canton of St. Gallen.",
@@ -496,7 +501,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     wa_text:"Hello Larissa, I saw your internship application for 1–14 February 2027.",mail_sub:"Internship 1–14 February 2027",
     greets:[["Grüezi","Swiss German"],["Halo","Bahasa Indonesia"],["Hello","English"],["Bonjour","French"]],
     steps:[
-      {w:"08/2020",t:"Childminder",d:"Where working with children started."},
+      {w:"08/2020",t:"Childminder",d:"Where I started working with children."},
       {w:"2021–2024",t:"Education-track school",d:"Fachmittelschule Olten."},
       {w:"2025",t:"Fachmaturität Pädagogik",d:"Solothurn. The key to teacher training."},
       {w:"2025 – today",t:"Substitute teacher",d:"Kindergarten, primary and cycle 2."},
@@ -505,10 +510,10 @@ footer ul{padding-left:18px;margin:8px 0 0}
       {w:"1–14 Feb 2027",t:"Your classroom?",d:"Two weeks of leading a class.",now:true}
     ],
     langs:[
-      {n:"German",lv:"Native",m:6,t:"Instruction and parent conversations."},
-      {n:"Bahasa Indonesia",lv:"Native",m:6,t:"Direct support for Indonesian-speaking children and families."},
-      {n:"English",lv:"C1, Cambridge",m:5,t:"Teaching in an international classroom."},
-      {n:"French",lv:"B2",m:4,t:"Everyday communication."}
+      {n:"German",lv:"Native",m:6,t:"I teach and talk with parents in German."},
+      {n:"Bahasa Indonesia",lv:"Native",m:6,t:"I support Indonesian-speaking children and families directly."},
+      {n:"English",lv:"C1, Cambridge",m:5,t:"I teach in an international classroom."},
+      {n:"French",lv:"B2",m:4,t:"I handle everyday conversation."}
     ]
   },
   de:{
@@ -519,18 +524,18 @@ footer ul{padding-left:18px;margin:8px 0 0}
     cta1:"Schreib mir auf WhatsApp",cta2:"E-Mail senden",cta1short:"WhatsApp",cta2short:"E-Mail",
     fab:"Per WhatsApp schreiben",share_btn:"An eine Kollegin oder einen Kollegen senden",for_label:"Vorbereitet für {s}",share_text:"Hast du das gesehen? Angehende Schweizer Lehrerin mit Bahasa und Deutsch als Muttersprachen und Englisch C1, bietet ein zweiwöchiges Praktikum in Bali an (1.–14. Feb. 2027), ohne Kosten für die Schule. Sie wäre perfekt für unsere Schule:",ai_eye:"Volle Transparenz",ai_h:"Ja, ich habe diese Seite mit KI gebaut, und ich stehe dazu.",ai_p1:"Die Erfahrungen auf dieser Seite sind meine eigenen. Bei Aufbau, Gestaltung und Formulierung habe ich einen KI-Assistenten um Hilfe gebeten. Das hat mir viele Stunden gespart.",ai_p2:"Diese Werkzeuge werden verändern, wie Lehrpersonen arbeiten und wie die nächste Generation lernt. Wegschauen ist für mich keine Option. Ich will sie verstehen, klug einsetzen und Kindern später beibringen, sie kritisch, kreativ und verantwortungsvoll zu nutzen. Ich will dabei vorne mit dabei sein und nicht hinterherlaufen.",dl_h:"Lieber den klassischen Weg?",dl_p:"Lebenslauf und Motivationsschreiben, druckfertig für Ablage, Personalabteilung oder Schulleitung.",dl_cv:"Lebenslauf (PDF)",dl_le:"Motivationsschreiben (PDF)",dl_more:"Andere Sprachen:",dl_edit:"Bearbeitbare Word-Version des Schreibens:",for_e:"Für Sie geschrieben",for_h:"Warum {s}?",priv:"Nur anonyme Besuchsstatistik: keine Cookies, keine persönlichen Daten.",vtag:"Englischunterricht in Bali",sound_on:"Ton an",sound_off:"Ton aus",
     s1:"Jahre Arbeit mit Kindern",s2:"Unterrichtspraktika an Schweizer Schulen",s3:"Sprachen",s4:"Kosten für Ihre Schule",
-    why_eye:"Warum Ja sagen",why_h:"Eine Praktikantin, die vom ersten Tag an Verantwortung übernimmt.",
-    c1h:"Sie führt",c1p:"Vier Unterrichtspraktika und regelmässige Stellvertretungen an Schweizer Schulen. Ich übernehme eine Klasse und leite sie.",
+    why_eye:"Warum Ja sagen",why_h:"Ich übernehme vom ersten Tag an Verantwortung.",
+    c1h:"Ich führe",c1p:"Vier Unterrichtspraktika und regelmässige Stellvertretungen an Schweizer Schulen. Ich übernehme eine Klasse und leite sie.",
     c2h:"Drei Sprachen",c2p:"Deutsch und Bahasa Indonesia als Muttersprachen, Englisch C1 (Cambridge), Französisch B2. Ich erreiche Kind, Eltern und Team.",
     c3h:"In Bali erprobt",c3p:"Ich habe in Bali ein sechswöchiges Englischprogramm für rund 40 Kolleginnen und Kollegen entworfen und unterrichtet.",
     c4h:"Kein Aufwand",c4p:"Eine betreuende Lehrperson, zwei Unterschriften. Unbezahlt. Keine Verpflichtungen für Ihre Schule.",
     b_eye:"In Aktion",b_h:"Sehen Sie mich in Bali unterrichten.",b_lede:"Kurze Ausschnitte aus Englischlektionen, die ich für ein Team in Bali gehalten habe.",
     v1:"Kleingruppen-Lektion",v2:"Lektion im Freien am Pool",v3:"Lektion mit dem ganzen Team",hint:"Tippen Sie auf ein Video, um den Ton zu hören.",
     j_eye:"Der Werdegang",j_h:"Sechs Jahre Schritte Richtung Klassenzimmer.",
-    t_eye:"Lehrerbildung in der Schweiz",t_h:"So werden Lehrpersonen in der Schweiz ausgebildet.",t_lede:"Larissas Weg, Schritt für Schritt.",
+    t_eye:"Lehrerbildung in der Schweiz",t_h:"So werden Lehrpersonen in der Schweiz ausgebildet.",t_lede:"Mein Weg, Schritt für Schritt.",
     p1b:"Fachmittelschule",p1s:"Fachmittelschule Olten, 2021 bis 2024.",
     p2b:"Fachmaturität Pädagogik",p2s:"Ein Jahr in Solothurn, 2025. Sie öffnet den direkten Zugang zur Lehrerbildung.",
-    p3b:"Bachelor an der PHSG",p3s:"Pädagogische Hochschule St.Gallen. Sie steht im 3. von 6 Semestern.",
+    p3b:"Bachelor an der PHSG",p3s:"Pädagogische Hochschule St.Gallen. Ich stehe im 3. von 6 Semestern.",
     p4b:"Lehrdiplom",p4s:"Ein Bachelor of Arts und ein Diplom, das nach nationalen Regeln anerkannt ist und in der ganzen Schweiz gilt.",
     f1:"Semester, Vollzeit",f2:"ECTS-Punkte",f3:"ECTS Praxis im Klassenzimmer",
     note:"Die Schweizer Lehrerbildung wird nicht in Ranglisten eingeordnet. Die Qualität stützt sich auf nationale Anerkennungsregeln und ein Studium, das zu einem grossen Teil in echten Klassenzimmern stattfindet. Die PHSG ist eine öffentliche Pädagogische Hochschule im Kanton St. Gallen.",
@@ -555,7 +560,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     wa_text:"Guten Tag Larissa, ich habe Ihre Praktikumsbewerbung für den 1.–14. Februar 2027 gesehen.",mail_sub:"Praktikum 1.–14. Februar 2027",
     greets:[["Grüezi","Schweizerdeutsch"],["Halo","Bahasa Indonesia"],["Hello","Englisch"],["Bonjour","Französisch"]],
     steps:[
-      {w:"08/2020",t:"Kinderbetreuerin",d:"Hier begann die Arbeit mit Kindern."},
+      {w:"08/2020",t:"Kinderbetreuerin",d:"Hier begann meine Arbeit mit Kindern."},
       {w:"2021–2024",t:"Fachmittelschule",d:"Fachmittelschule Olten."},
       {w:"2025",t:"Fachmaturität Pädagogik",d:"Solothurn. Der Schlüssel zur Lehrerbildung."},
       {w:"2025 – heute",t:"Stellvertreterin",d:"Kindergarten, Primarschule und Zyklus 2."},
@@ -564,10 +569,10 @@ footer ul{padding-left:18px;margin:8px 0 0}
       {w:"1.–14. Feb. 2027",t:"Ihr Klassenzimmer?",d:"Zwei Wochen eine Klasse führen.",now:true}
     ],
     langs:[
-      {n:"Deutsch",lv:"Muttersprache",m:6,t:"Unterricht und Elterngespräche."},
-      {n:"Bahasa Indonesia",lv:"Muttersprache",m:6,t:"Direkte Unterstützung für indonesischsprachige Kinder und Familien."},
-      {n:"Englisch",lv:"C1, Cambridge",m:5,t:"Unterrichten in einem internationalen Klassenzimmer."},
-      {n:"Französisch",lv:"B2",m:4,t:"Alltagskommunikation."}
+      {n:"Deutsch",lv:"Muttersprache",m:6,t:"Ich unterrichte und führe Elterngespräche auf Deutsch."},
+      {n:"Bahasa Indonesia",lv:"Muttersprache",m:6,t:"Ich unterstütze indonesischsprachige Kinder und Familien direkt."},
+      {n:"Englisch",lv:"C1, Cambridge",m:5,t:"Ich unterrichte in einem internationalen Klassenzimmer."},
+      {n:"Französisch",lv:"B2",m:4,t:"Ich verständige mich im Alltag."}
     ]
   },
   id:{
@@ -578,18 +583,18 @@ footer ul{padding-left:18px;margin:8px 0 0}
     cta1:"Kirim WhatsApp",cta2:"Kirim surel",cta1short:"WhatsApp",cta2short:"Surel",
     fab:"Chat lewat WhatsApp",share_btn:"Kirim ke rekan guru",for_label:"Disiapkan untuk {s}",share_text:"Sudah lihat ini? Calon guru dari Swiss dengan bahasa ibu Indonesia dan Jerman serta Inggris C1, menawarkan magang dua minggu di Bali (1–14 Feb 2027) tanpa biaya untuk sekolah. Dia cocok sekali untuk sekolah kita:",ai_eye:"Terbuka sepenuhnya",ai_h:"Ya, saya membuat halaman ini dengan bantuan AI, dan saya bangga akan hal itu.",ai_p1:"Pengalaman di halaman ini adalah pengalaman saya sendiri. Untuk struktur, desain, dan susunan kalimat, saya meminta bantuan asisten AI, dan itu menghemat banyak jam.",ai_p2:"Teknologi ini akan mengubah cara guru bekerja dan cara generasi berikutnya belajar. Saya tidak mau menutup mata. Saya ingin memahaminya, memakainya dengan bijak, dan kelak mengajari anak-anak memakainya secara kritis, kreatif, dan bertanggung jawab. Saya ingin berada di barisan depan, bukan tertinggal.",dl_h:"Lebih suka cara formal?",dl_p:"Daftar riwayat hidup dan surat lamaran, siap dicetak, diarsipkan, atau diteruskan ke bagian administrasi.",dl_cv:"Riwayat hidup (PDF)",dl_le:"Surat lamaran (PDF)",dl_more:"Bahasa lain:",dl_edit:"Versi Word surat yang dapat diedit:",for_e:"Ditulis untuk Anda",for_h:"Mengapa {s}?",priv:"Hanya statistik kunjungan anonim: tanpa cookie, tanpa data pribadi.",vtag:"Mengajar Bahasa Inggris di Bali",sound_on:"Suara nyala",sound_off:"Suara mati",
     s1:"tahun bekerja dengan anak-anak",s2:"magang mengajar di sekolah Swiss",s3:"bahasa",s4:"biaya untuk sekolah Anda",
-    why_eye:"Alasan menerima",why_h:"Peserta magang yang siap bertanggung jawab sejak hari pertama.",
-    c1h:"Dia memimpin",c1p:"Empat magang mengajar dan tugas rutin sebagai guru pengganti di sekolah Swiss. Saya mengambil alih kelas dan menjalankannya.",
+    why_eye:"Alasan menerima",why_h:"Saya siap bertanggung jawab sejak hari pertama.",
+    c1h:"Saya memimpin",c1p:"Empat magang mengajar dan tugas rutin sebagai guru pengganti di sekolah Swiss. Saya mengambil alih kelas dan menjalankannya.",
     c2h:"Tiga bahasa",c2p:"Bahasa Jerman dan Indonesia sebagai bahasa ibu, Inggris C1 (Cambridge), Prancis B2. Saya menjangkau anak, orang tua, dan tim.",
     c3h:"Teruji di Bali",c3p:"Saya merancang dan mengajar program Bahasa Inggris enam minggu untuk sekitar 40 rekan kerja di Bali.",
     c4h:"Tanpa beban",c4p:"Satu guru pembimbing, dua tanda tangan. Tanpa bayaran. Tidak ada kewajiban bagi sekolah Anda.",
     b_eye:"Beraksi",b_h:"Lihat saya mengajar di Bali.",b_lede:"Cuplikan singkat dari sesi Bahasa Inggris yang saya pimpin untuk sebuah tim di Bali.",
     v1:"Sesi kelompok kecil",v2:"Sesi di luar ruangan di tepi kolam",v3:"Sesi bersama seluruh tim",hint:"Ketuk video untuk mendengar suaranya.",
     j_eye:"Perjalanan",j_h:"Enam tahun langkah menuju ruang kelas.",
-    t_eye:"Pendidikan guru di Swiss",t_h:"Begini guru dididik di Swiss.",t_lede:"Jalur Larissa, langkah demi langkah.",
+    t_eye:"Pendidikan guru di Swiss",t_h:"Begini guru dididik di Swiss.",t_lede:"Jalur saya, langkah demi langkah.",
     p1b:"Sekolah jurusan pendidikan",p1s:"Fachmittelschule Olten, 2021 sampai 2024.",
     p2b:"Fachmaturität Pädagogik",p2s:"Satu tahun di Solothurn, 2025. Ini memberi akses langsung ke pendidikan guru.",
-    p3b:"Sarjana di PHSG",p3s:"Universitas Keguruan St. Gallen. Dia berada di semester 3 dari 6.",
+    p3b:"Sarjana di PHSG",p3s:"Universitas Keguruan St. Gallen. Saya berada di semester 3 dari 6.",
     p4b:"Ijazah mengajar",p4s:"Gelar Bachelor of Arts dan ijazah yang diakui menurut aturan nasional, berlaku di seluruh Swiss.",
     f1:"semester, penuh waktu",f2:"kredit ECTS",f3:"ECTS praktik mengajar",
     note:"Pendidikan guru di Swiss tidak diurutkan dalam tabel peringkat. Mutunya bertumpu pada aturan pengakuan nasional dan studi yang sebagian besar dijalani di kelas sungguhan. PHSG adalah perguruan tinggi keguruan negeri di kanton St. Gallen.",
@@ -614,7 +619,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     wa_text:"Halo Larissa, saya melihat lamaran magang Anda untuk 1–14 Februari 2027.",mail_sub:"Magang 1–14 Februari 2027",
     greets:[["Grüezi","Bahasa Jerman Swiss"],["Halo","Bahasa Indonesia"],["Hello","Bahasa Inggris"],["Bonjour","Bahasa Prancis"]],
     steps:[
-      {w:"08/2020",t:"Pengasuh anak",d:"Awal bekerja dengan anak-anak."},
+      {w:"08/2020",t:"Pengasuh anak",d:"Awal saya bekerja dengan anak-anak."},
       {w:"2021–2024",t:"Sekolah jurusan pendidikan",d:"Fachmittelschule Olten."},
       {w:"2025",t:"Fachmaturität Pädagogik",d:"Solothurn. Kunci menuju pendidikan guru."},
       {w:"2025 – sekarang",t:"Guru pengganti",d:"Taman kanak-kanak, sekolah dasar, dan siklus 2."},
@@ -623,10 +628,10 @@ footer ul{padding-left:18px;margin:8px 0 0}
       {w:"1–14 Feb 2027",t:"Kelas Anda?",d:"Dua minggu memimpin sebuah kelas.",now:true}
     ],
     langs:[
-      {n:"Jerman",lv:"Bahasa ibu",m:6,t:"Pengajaran dan percakapan dengan orang tua."},
-      {n:"Bahasa Indonesia",lv:"Bahasa ibu",m:6,t:"Dukungan langsung untuk anak dan keluarga berbahasa Indonesia."},
-      {n:"Inggris",lv:"C1, Cambridge",m:5,t:"Mengajar di kelas internasional."},
-      {n:"Prancis",lv:"B2",m:4,t:"Komunikasi sehari-hari."}
+      {n:"Jerman",lv:"Bahasa ibu",m:6,t:"Saya mengajar dan berbicara dengan orang tua dalam bahasa Jerman."},
+      {n:"Bahasa Indonesia",lv:"Bahasa ibu",m:6,t:"Saya mendukung langsung anak dan keluarga berbahasa Indonesia."},
+      {n:"Inggris",lv:"C1, Cambridge",m:5,t:"Saya mengajar di kelas internasional."},
+      {n:"Prancis",lv:"B2",m:4,t:"Saya berkomunikasi sehari-hari."}
     ]
   }
   };
