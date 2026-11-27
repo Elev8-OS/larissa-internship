@@ -144,7 +144,7 @@ function schoolCard(s){
   var chips=Object.keys(EV).filter(function(k){ return c[k]; }).map(function(k){ return h("span",{class:"chip"+(HOT[k]?" on":"")},[EV[k]+" ×"+c[k]]); });
   var follow=s.status==="sent"&&t&&t.visits;
   var el=h("div",{class:"school h"+hv},[
-    h("div",{class:"top"},[h("div",{},[h("h3",{},[s.name]),h("div",{class:"sub"},[[s.contactName,s.contactEmail].filter(Boolean).join(" · ")||"Keine Kontaktperson erfasst",", Sprache: "+LN[s.lang]].join(""))]),
+    h("div",{class:"top"},[h("div",{},[h("h3",{},[s.name]),h("div",{class:"sub"},[[s.contactName,s.contactEmail,s.phone?"WA "+s.phone:""].filter(Boolean).join(" · ")||"Keine Kontaktperson erfasst",", Sprache: "+LN[s.lang]].join(""))]),
       h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow?h("span",{class:"badge follow"},["Nachfassen"]):null,
         h("select",{class:"st",onchange:function(ev){ api("PUT","/api/schools/"+s.id,{status:ev.target.value}).then(load); }},Object.keys(STATUS).map(function(k){ return h("option",{value:k,selected:k===s.status},[STATUS[k]]); }))])]),
     t&&t.visits?h("div",{class:"stats"},[
@@ -157,7 +157,7 @@ function schoolCard(s){
     h("div",{class:"row"},[
       h("button",{class:"btn sm",onclick:function(){ copy(link(s),"Link kopiert"); }},["Link kopieren"]),
       h("button",{class:"btn sm line",onclick:function(){ copy(waText(s),"WhatsApp-Text kopiert"); }},["WhatsApp-Text"]),
-      h("a",{class:"btn sm",href:"https://wa.me/?text="+encodeURIComponent(followText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none",title:"Nachfassen per WhatsApp"},["💬 Nachfassen"]),
+      h("a",{class:"btn sm",href:waLink(s,followText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none",title:"Nachfassen per WhatsApp"},["💬 Nachfassen"]),
       s.contactEmail?h("a",{class:"btn sm",href:mailto(s),style:"text-decoration:none"},["✉ Mail öffnen"]):null,
       h("button",{class:"btn sm line",onclick:function(){ var m=emailText(s); copy(m[0]+"\n\n"+m[1],"E-Mail-Text kopiert"); }},["E-Mail-Text"]),
       h("a",{class:"btn sm line",href:"/d/"+s.token+"/letter/"+s.lang,download:true},["Brief PDF"]),
@@ -213,7 +213,7 @@ function edit(s,kind){
   var dlg=h("dialog",{});
   var form=h("form",{method:"dialog"},[h("h2",{},[isP?(isNew?"Neue Person":"Person bearbeiten"):(isNew?"Neue Schule":"Schule bearbeiten")])]
     .concat(F(isP?"Name der Person *":"Name der Schule *","name",inp("name")))
-    .concat(isP?field("WhatsApp-Nummer","phone",inp("phone","tel"),"Mit Landesvorwahl, z. B. +41 79 123 45 67 oder +62 812 …"):[])
+    .concat(true?field("WhatsApp-Nummer","phone",inp("phone","tel"),"Mit Landesvorwahl, z. B. +62 812 … (nur Mobilnummern funktionieren mit WhatsApp)"):[])
     .concat(F("Adresse (erscheint im Brief)","address",h("textarea",{style:"min-height:64px"},[s.address||""]),"Eine Zeile pro Adresszeile, z. B. Strasse, PLZ Ort, Bali, Indonesia"))
     .concat(isP?[]:[h("div",{class:"two"},[h("div",{},field("Kontaktperson","contactName",inp("contactName"))),h("div",{},field("Anrede","salutation",sel("salutation",{team:"Team / unbekannt",ms:"Frau / Ibu / Ms",mr:"Herr / Bapak / Mr"})))])])
     .concat(F("E-Mail der Schule","contactEmail",inp("contactEmail","email")))
