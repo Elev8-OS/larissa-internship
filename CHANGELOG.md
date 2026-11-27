@@ -5,6 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
+- Distanz und Rollerzeit ab The R Apartments (Pererenan) bei jeder Schule, dazu Distanz-Filter. Grobe Schätzung aus Kartenkoordinaten.
+- `bcd85f8` Interne Notiz direkt auf der Karte.
 - Interne Notiz direkt auf der Karte: gelbes Notizfeld mit zwei Zeilen, Antippen klappt die ganze Notiz auf, ✎ ändert sie direkt, ohne «Bearbeiten».
 - `23715a8` Changelog: Commit-IDs ergänzt.
 - `e5e5352` Korrektur: Im Teilen-Register stand «Noch nicht geöffnet» doppelt. Der rote Hinweis erscheint jetzt nur noch als «Nachfassen fällig», wenn seit 7+ Tagen nichts passiert ist.

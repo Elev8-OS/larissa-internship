@@ -49,6 +49,7 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .dz small{font-weight:800;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:4px 6px 0}
 .bub{padding:9px 14px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:transform .1s}
 .bub.cur{border-color:var(--moss)}.bub.hot{background:var(--sun);border-color:var(--sun);transform:scale(1.07)}
+.dist{font-size:13.5px;font-weight:700;color:var(--moss);margin:6px 0}
 .nb{display:flex;gap:8px;align-items:flex-start;background:#FFF8E6;border:1px solid #F0DDA8;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px}
 .nb.empty{background:transparent;border:1px dashed var(--line);color:var(--muted)}
 .nt{flex:1;cursor:pointer;white-space:pre-wrap;word-break:break-word}
@@ -141,7 +142,7 @@ function login(err){
 }
 function load(){ return api("GET","/api/schools").then(function(d){ DATA=d; render(); }).catch(function(e){ if(e.status===401) login(); else app.replaceChildren(h("div",{class:"wrap"},["Fehler: "+e.message])); }); }
 function heat(s){ return s.stats?s.stats.heat:0; }
-var TAB="school", F={q:"",st:"",pr:"",ac:"",ct:"",due:false};
+var TAB="school", F={q:"",st:"",pr:"",ac:"",ct:"",di:"",due:false};
 var DAY=864e5;
 function due(s){ return s.status==="sent" && Date.now()-(s.statusAt||s.created)>7*DAY; }
 function match(s,isP){
@@ -152,6 +153,7 @@ function match(s,isP){
   if(F.ac==="none"&&hv>0) return false; if(F.ac==="open"&&hv<1) return false; if(F.ac==="react"&&hv<3) return false;
   var hasM=!!s.contactEmail, hasW=!!(s.phone&&waNum(s));
   if(F.ct==="mail"&&!hasM) return false; if(F.ct==="wa"&&(hasM||!hasW)) return false; if(F.ct==="none"&&(hasM||hasW)) return false;
+  if(!isP&&F.di){ var m=Number(F.di); if(!s.distKm) return false; if(m<0?s.distKm<=10:s.distKm>m) return false; }
   if(F.due&&!due(s)) return false;
   return true;
 }
@@ -186,9 +188,10 @@ function render(){
     selF("st","Status",stOpts),
     isP?null:selF("pr","Priorität",[["","Alle"],["1","Priorität 1"],["2","Priorität 2"],["3","Priorität 3"],["0","Ohne Priorität"]]),
     selF("ac","Aktivität",[["","Alle"],["none","Nicht geöffnet"],["open","Geöffnet"],["react","Hat reagiert"]]),
+    isP?null:selF("di","Distanz (Roller)",[["","Alle"],["10","bis 10 km"],["20","bis 20 km"],["30","bis 30 km"],["-1","über 10 km"]]),
     selF("ct","Kontakt",[["","Alle"],["mail","Mit E-Mail"],["wa","Nur WhatsApp"],["none","Kein Kontakt"]])]),
     h("div",{class:"row",style:"align-items:center"},[h("label",{class:"chk"},[dueCb," Nachfassen fällig (gesendet vor 7+ Tagen)"]),
-      h("button",{class:"btn sm line",onclick:function(){ F={q:"",st:"",pr:"",ac:"",ct:"",due:false}; render(); }},["Zurücksetzen"])])]);
+      h("button",{class:"btn sm line",onclick:function(){ F={q:"",st:"",pr:"",ac:"",ct:"",di:"",due:false}; render(); }},["Zurücksetzen"])])]);
   fill();
   app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,cards,bar,count,listBox])]));
 }
@@ -249,6 +252,7 @@ function drag(grip,s,isP){
     grip.addEventListener("pointermove",move); grip.addEventListener("pointerup",end); grip.addEventListener("pointercancel",cancel);
   });
 }
+function distLine(s){ if(!s.distKm) return null; return h("div",{class:"dist",title:"Grobe Schätzung ab The R Apartments, Pererenan, mit dem Roller"},["🛵 ca. "+s.distKm+" km · ca. "+s.distMin+" Min. ab Pererenan"]); }
 function noteBox(s){
   var box=h("div",{class:"nb"+(s.internal?"":" empty")});
   function show(){
@@ -282,6 +286,7 @@ function schoolCard(s){
       t.uniq>1?h("span",{class:"badge hot"},["Wurde wohl weitergeleitet"]):null]):h("div",{class:"stats sub"},["Noch nicht geöffnet. Link: "+link(s)]),
     chips.length?h("div",{class:"chips"},chips):null,
     s.note?h("div",{class:"sub"},["Persönlicher Absatz: "+(s.note.length>110?s.note.slice(0,110)+"…":s.note)]):null,
+    distLine(s),
     noteBox(s),
     h("div",{class:"row"},[
       h("button",{class:"btn sm",onclick:function(){ copy(link(s),"Link kopiert"); }},["Link kopieren"]),
