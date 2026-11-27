@@ -5,18 +5,17 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Neue Startseite «Heute»: Nachfassen fällig, Termine, beste Entwürfe zum Anschreiben und Wochenrückblick (mit Mail-Knopf).
-- Pro Schule: Kontaktprotokoll (Status-Änderungen werden automatisch protokolliert), Termin mit Kalender-Download (.ics), drei Kriterien-Häkchen, Absage-Grund und Score (Priorität, Distanz, Kriterien, Kontakt, Aktivität, auch als Sortierung).
-- Sammelversand: Schulen markieren und nacheinander per WhatsApp oder Mail öffnen, auf Wunsch automatisch auf «Gesendet».
-- Schule per Google-Maps-Link erfassen (Name, Standort, Distanz und Rollerzeit werden ergänzt).
-- Karte aller Schulen mit Pererenan als Startpunkt, Farbe nach Priorität, respektiert die Filter.
-- Checkliste nach der Zusage (Visum, PHSG, Versicherung, Flug und mehr) mit eigenen Punkten und Fortschrittsbalken.
-- Nachfassen per WhatsApp wird automatisch protokolliert und verschiebt die nächste Fälligkeit um 7 Tage.
+- Korrektur: Fehlende Commit-IDs im Changelog ergänzt.
+- `6414413` Neue Startseite «Heute»: Nachfassen fällig, Termine, beste Entwürfe zum Anschreiben und Wochenrückblick (mit Mail-Knopf).
+- `6414413` Pro Schule: Kontaktprotokoll (Status-Änderungen werden automatisch protokolliert), Termin mit Kalender-Download (.ics), drei Kriterien-Häkchen, Absage-Grund und Score (Priorität, Distanz, Kriterien, Kontakt, Aktivität, auch als Sortierung).
+- `6414413` Sammelversand: Schulen markieren und nacheinander per WhatsApp oder Mail öffnen, auf Wunsch automatisch auf «Gesendet».
+- `6414413` Schule per Google-Maps-Link erfassen (Name, Standort, Distanz und Rollerzeit werden ergänzt).
+- `6414413` Karte aller Schulen mit Pererenan als Startpunkt, Farbe nach Priorität, respektiert die Filter.
+- `6414413` Checkliste nach der Zusage (Visum, PHSG, Versicherung, Flug und mehr) mit eigenen Punkten und Fortschrittsbalken.
+- `6414413` Nachfassen per WhatsApp wird automatisch protokolliert und verschiebt die nächste Fälligkeit um 7 Tage.
 - `a4f5356` Sortierung (Priorität, Distanz, Alter der Kinder, Aktivität, Nachfassen, Neueste, Name) und Filter «Alter der Kinder». Altersspanne steht auf jeder Schulkarte (grobe Angabe).
-- `d6e1954` Distanz und Rollerzeit.
-- Distanz und Rollerzeit ab The R Apartments (Pererenan) bei jeder Schule, dazu Distanz-Filter. Grobe Schätzung aus Kartenkoordinaten.
-- `bcd85f8` Interne Notiz direkt auf der Karte.
-- Interne Notiz direkt auf der Karte: gelbes Notizfeld mit zwei Zeilen, Antippen klappt die ganze Notiz auf, ✎ ändert sie direkt, ohne «Bearbeiten».
+- `d6e1954` Distanz und Rollerzeit ab The R Apartments (Pererenan) bei jeder Schule, dazu Distanz-Filter. Grobe Schätzung aus Kartenkoordinaten.
+- `bcd85f8` Interne Notiz direkt auf der Karte: gelbes Notizfeld mit zwei Zeilen, Antippen klappt die ganze Notiz auf, ✎ ändert sie direkt, ohne «Bearbeiten».
 - `23715a8` Changelog: Commit-IDs ergänzt.
 - `e5e5352` Korrektur: Im Teilen-Register stand «Noch nicht geöffnet» doppelt. Der rote Hinweis erscheint jetzt nur noch als «Nachfassen fällig», wenn seit 7+ Tagen nichts passiert ist.
 - `fe511ce` Korrektur: Schaltflächen «Backup» und «Abmelden» im Kopfbereich überlagerten sich auf dem Handy.
