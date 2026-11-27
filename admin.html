@@ -102,6 +102,8 @@ function emailText(s){ var l=s.lang, u=link(s), sal=salute(s), T={
 function followText(s){ var u=link(s); return {en:"Hello! I'm Larissa Wyss, the teacher in training who wrote to you about a 2-week internship at "+s.name+" (1–14 Feb 2027). I just wanted to follow up in case my message got lost. I'd be very happy to introduce myself in a short 15-minute video call, whenever it suits you. Intro page: "+u,
  de:"Guten Tag! Hier ist Larissa Wyss, die angehende Lehrerin, die Ihnen wegen eines 2-wöchigen Praktikums bei "+s.name+" (1.–14. Feb. 2027) geschrieben hat. Ich wollte kurz nachfassen, falls meine Nachricht untergegangen ist. Gerne stelle ich mich in einem kurzen Videogespräch von 15 Minuten vor, wann immer es Ihnen passt. Vorstellung: "+u,
  id:"Selamat siang! Saya Larissa Wyss, calon guru yang menulis kepada Anda tentang magang dua minggu di "+s.name+" (1–14 Feb 2027). Saya ingin menindaklanjuti kalau-kalau pesan saya terlewat. Dengan senang hati saya memperkenalkan diri dalam panggilan video singkat 15 menit, kapan pun Anda berkenan. Halaman perkenalan: "+u}[s.lang]; }
+function waNum(s){ var d=String(s.phone||"").replace(/\D/g,""); if(d.indexOf("00")===0) d=d.slice(2); return d.length>=8&&d.charAt(0)!=="0"?d:""; }
+function waLink(s,t){ return "https://wa.me/"+waNum(s)+"?text="+encodeURIComponent(t); }
 function shareText(s){ var u=link(s), n=s.name.split(" ")[0]; return {de:"Hallo "+n+"! Ich suche für Februar 2027 ein zweiwöchiges Praktikum als angehende Lehrerin in Bali. Ich habe dafür eine kleine Seite mit Videos gemacht. Kennst du jemanden, der eine Schule in Bali kennt oder dort arbeitet? Es würde mir sehr helfen, wenn du den Link weiterleiten könntest: "+u+" Danke dir von Herzen! Larissa",
  en:"Hi "+n+"! I'm looking for a two-week teaching internship in Bali in February 2027. I made a small page with videos about me. Do you know anyone who works at or knows a school in Bali? It would help me a lot if you could forward this link: "+u+" Thank you so much! Larissa",
  id:"Halo "+n+"! Saya mencari magang mengajar dua minggu di Bali pada Februari 2027. Saya membuat halaman singkat dengan video tentang saya. Apakah Anda kenal seseorang yang bekerja di atau mengenal sekolah di Bali? Sangat membantu jika Anda dapat meneruskan tautan ini: "+u+" Terima kasih banyak! Larissa"}[s.lang]||""; }
@@ -171,7 +173,7 @@ function personCard(s){
   var chips=Object.keys(EV).filter(function(k){ return c[k]; }).map(function(k){ return h("span",{class:"chip"+(HOT[k]?" on":"")},[EV[k]+" ×"+c[k]]); });
   var follow=s.status==="sent"&&!(t&&t.visits);
   return h("div",{class:"school h"+hv},[
-    h("div",{class:"top"},[h("div",{},[h("h3",{},[s.name]),h("div",{class:"sub"},["Sprache: "+LN[s.lang]])]),
+    h("div",{class:"top"},[h("div",{},[h("h3",{},[s.name]),h("div",{class:"sub"},[(s.phone?"WhatsApp "+s.phone+(waNum(s)?"":" (Vorwahl fehlt, z. B. +41…)")+" · ":"Keine Nummer · ")+"Sprache: "+LN[s.lang]])]),
       h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow?h("span",{class:"badge follow"},["Noch nicht geöffnet"]):null,
         h("select",{class:"st",onchange:function(ev){ api("PUT","/api/schools/"+s.id,{status:ev.target.value}).then(load); }},Object.keys(PST).map(function(k){ return h("option",{value:k,selected:k===s.status},[PST[k]]); }))])]),
     t&&t.visits?h("div",{class:"stats"},[
@@ -181,7 +183,7 @@ function personCard(s){
     chips.length?h("div",{class:"chips"},chips):null,
     s.internal?h("div",{class:"sub"},["Notiz: "+s.internal]):null,
     h("div",{class:"row"},[
-      h("a",{class:"btn sm",href:"https://wa.me/?text="+encodeURIComponent(shareText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none"},["💬 Per WhatsApp senden"]),
+      h("a",{class:"btn sm",href:waLink(s,shareText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none"},["💬 Per WhatsApp senden"]),
       h("a",{class:"btn sm line",href:"mailto:?subject="+encodeURIComponent("Kurze Bitte: Praktikum in Bali")+"&body="+encodeURIComponent(shareText(s)),style:"text-decoration:none"},["✉ Per Mail senden"]),
       h("button",{class:"btn sm line",onclick:function(){ copy(shareText(s),"Text kopiert"); }},["Text kopieren"]),
       h("button",{class:"btn sm line",onclick:function(){ copy(link(s),"Link kopiert"); }},["Link kopieren"]),
@@ -203,14 +205,15 @@ function details(s){
   return box;
 }
 function edit(s,kind){
-  var isNew=!s, isP=(s?s.kind:kind)==="person"; s=s||{kind:isP?"person":"school",name:"",address:"",contactName:"",contactEmail:"",salutation:"team",lang:isP?"de":"en",note:"",internal:"",status:"draft"};
+  var isNew=!s, isP=(s?s.kind:kind)==="person"; s=s||{kind:isP?"person":"school",name:"",phone:"",address:"",contactName:"",contactEmail:"",salutation:"team",lang:isP?"de":"en",note:"",internal:"",status:"draft"};
   var f={}; function field(label,key,el,hint){ f[key]=el; return [h("label",{},[label]),el,hint?h("div",{class:"hint"},[hint]):null]; }
   function inp(key,type){ return h("input",{type:type||"text",value:s[key]||"",maxlength:key==="name"?90:120}); }
   function sel(key,opts){ return h("select",{},Object.keys(opts).map(function(k){ return h("option",{value:k,selected:k===s[key]},[opts[k]]); })); }
-  function F(label,key,el,hint){ return isP&&!{name:1,lang:1,status:1,internal:1}[key]?[]:field(label,key,el,hint); }
+  function F(label,key,el,hint){ return isP&&!{name:1,phone:1,lang:1,status:1,internal:1}[key]?[]:field(label,key,el,hint); }
   var dlg=h("dialog",{});
   var form=h("form",{method:"dialog"},[h("h2",{},[isP?(isNew?"Neue Person":"Person bearbeiten"):(isNew?"Neue Schule":"Schule bearbeiten")])]
     .concat(F(isP?"Name der Person *":"Name der Schule *","name",inp("name")))
+    .concat(isP?field("WhatsApp-Nummer","phone",inp("phone","tel"),"Mit Landesvorwahl, z. B. +41 79 123 45 67 oder +62 812 …"):[])
     .concat(F("Adresse (erscheint im Brief)","address",h("textarea",{style:"min-height:64px"},[s.address||""]),"Eine Zeile pro Adresszeile, z. B. Strasse, PLZ Ort, Bali, Indonesia"))
     .concat(isP?[]:[h("div",{class:"two"},[h("div",{},field("Kontaktperson","contactName",inp("contactName"))),h("div",{},field("Anrede","salutation",sel("salutation",{team:"Team / unbekannt",ms:"Frau / Ibu / Ms",mr:"Herr / Bapak / Mr"})))])])
     .concat(F("E-Mail der Schule","contactEmail",inp("contactEmail","email")))
