@@ -193,6 +193,13 @@ footer ul{padding-left:18px;margin:8px 0 0}
 .sharebtn{background:transparent;border:2px solid var(--paper);color:var(--paper);font:700 16px var(--body);padding:15px 24px;border-radius:999px;cursor:pointer}
 .sharebtn:hover{transform:translateY(-2px)}
 .sharebtn.dk{border-color:var(--ink);color:var(--ink);padding:12px 20px;font-size:15px;margin-top:16px}
+/* AI note */
+.ai{background:var(--white)}
+.aibox{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:start;background:var(--paper);border:2px solid var(--paddy);border-radius:24px;padding:28px}
+.aibox .ic{width:56px;height:56px;border-radius:16px;background:var(--moss);color:var(--paddy);display:grid;place-items:center;font:800 22px var(--display)}
+.aibox h2{font-size:clamp(26px,4.2vw,40px);margin:4px 0 12px}
+.aibox p{font-size:18px;margin:0 0 10px}
+@media(max-width:600px){.aibox{grid-template-columns:1fr;padding:22px}}
 /* sticky mobile bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(15,34,25,.96);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px}
 .bar .btn{flex:1;padding:13px 10px;font-size:15px}
@@ -357,6 +364,20 @@ footer ul{padding-left:18px;margin:8px 0 0}
   </div>
 </section>
 
+<section class="ai" id="ai">
+  <div class="wrap">
+    <div class="aibox">
+      <div class="ic" aria-hidden="true">AI</div>
+      <div>
+        <div class="eyebrow" data-i18n="ai_eye"></div>
+        <h2 data-i18n="ai_h"></h2>
+        <p data-i18n="ai_p1"></p>
+        <p data-i18n="ai_p2"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="contact" class="contact">
   <div class="wrap">
     <div class="eyebrow" data-i18n="ct_eye"></div>
@@ -406,7 +427,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Swiss teacher in training. Indonesian roots. Ready to lead your class.",
     heroLede:"Two weeks, full time, no cost to your school. Four school internships behind me and three languages in my pocket.",
     cta1:"Message me on WhatsApp",cta2:"Send an email",cta1short:"WhatsApp",cta2short:"Email",
-    fab:"Chat on WhatsApp",share_btn:"Send to a colleague",for_label:"Prepared for {s}",share_text:"Have you seen this? A Swiss teacher in training with native Bahasa and German, English C1, offering a two-week internship in Bali (1–14 Feb 2027) at no cost to the school. She would be perfect for our school:",vtag:"Teaching English in Bali",sound_on:"Sound on",sound_off:"Sound off",
+    fab:"Chat on WhatsApp",share_btn:"Send to a colleague",for_label:"Prepared for {s}",share_text:"Have you seen this? A Swiss teacher in training with native Bahasa and German, English C1, offering a two-week internship in Bali (1–14 Feb 2027) at no cost to the school. She would be perfect for our school:",ai_eye:"Full transparency",ai_h:"Yes, I built this page with AI, and I am proud of it.",ai_p1:"The experiences on this page are mine. I asked an AI assistant to help with structure, design and wording, and it saved me hours.",ai_p2:"These tools will shape how teachers work and how the next generation learns. I do not want to look away. I want to understand them, use them wisely and one day teach children to use them critically, creatively and responsibly. I plan to be at the front of that, not behind it.",vtag:"Teaching English in Bali",sound_on:"Sound on",sound_off:"Sound off",
     s1:"years working with children",s2:"teaching internships in Swiss schools",s3:"languages",s4:"cost to your school",
     why_eye:"Why say yes",why_h:"A trainee who takes responsibility from day one.",
     c1h:"She leads",c1p:"Four teaching internships and regular substitute teaching in Swiss schools. I take over a class and run it.",
@@ -465,7 +486,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Angehende Lehrerin aus der Schweiz. Indonesische Wurzeln. Bereit, Ihre Klasse zu führen.",
     heroLede:"Zwei Wochen, Vollzeit, ohne Kosten für Ihre Schule. Vier Schulpraktika im Rücken und drei Sprachen im Gepäck.",
     cta1:"Schreib mir auf WhatsApp",cta2:"E-Mail senden",cta1short:"WhatsApp",cta2short:"E-Mail",
-    fab:"Per WhatsApp schreiben",share_btn:"An eine Kollegin oder einen Kollegen senden",for_label:"Vorbereitet für {s}",share_text:"Hast du das gesehen? Angehende Schweizer Lehrerin mit Bahasa und Deutsch als Muttersprachen und Englisch C1, bietet ein zweiwöchiges Praktikum in Bali an (1.–14. Feb. 2027), ohne Kosten für die Schule. Sie wäre perfekt für unsere Schule:",vtag:"Englischunterricht in Bali",sound_on:"Ton an",sound_off:"Ton aus",
+    fab:"Per WhatsApp schreiben",share_btn:"An eine Kollegin oder einen Kollegen senden",for_label:"Vorbereitet für {s}",share_text:"Hast du das gesehen? Angehende Schweizer Lehrerin mit Bahasa und Deutsch als Muttersprachen und Englisch C1, bietet ein zweiwöchiges Praktikum in Bali an (1.–14. Feb. 2027), ohne Kosten für die Schule. Sie wäre perfekt für unsere Schule:",ai_eye:"Volle Transparenz",ai_h:"Ja, ich habe diese Seite mit KI gebaut, und ich stehe dazu.",ai_p1:"Die Erfahrungen auf dieser Seite sind meine eigenen. Bei Aufbau, Gestaltung und Formulierung habe ich einen KI-Assistenten um Hilfe gebeten. Das hat mir viele Stunden gespart.",ai_p2:"Diese Werkzeuge werden verändern, wie Lehrpersonen arbeiten und wie die nächste Generation lernt. Wegschauen ist für mich keine Option. Ich will sie verstehen, klug einsetzen und Kindern später beibringen, sie kritisch, kreativ und verantwortungsvoll zu nutzen. Ich will dabei vorne mit dabei sein und nicht hinterherlaufen.",vtag:"Englischunterricht in Bali",sound_on:"Ton an",sound_off:"Ton aus",
     s1:"Jahre Arbeit mit Kindern",s2:"Unterrichtspraktika an Schweizer Schulen",s3:"Sprachen",s4:"Kosten für Ihre Schule",
     why_eye:"Warum Ja sagen",why_h:"Eine Praktikantin, die vom ersten Tag an Verantwortung übernimmt.",
     c1h:"Sie führt",c1p:"Vier Unterrichtspraktika und regelmässige Stellvertretungen an Schweizer Schulen. Ich übernehme eine Klasse und leite sie.",
@@ -524,7 +545,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Calon guru dari Swiss. Berakar Indonesia. Siap memimpin kelas Anda.",
     heroLede:"Dua minggu, penuh waktu, tanpa biaya untuk sekolah Anda. Empat magang di sekolah dan tiga bahasa di tangan saya.",
     cta1:"Kirim WhatsApp",cta2:"Kirim surel",cta1short:"WhatsApp",cta2short:"Surel",
-    fab:"Chat lewat WhatsApp",share_btn:"Kirim ke rekan guru",for_label:"Disiapkan untuk {s}",share_text:"Sudah lihat ini? Calon guru dari Swiss dengan bahasa ibu Indonesia dan Jerman serta Inggris C1, menawarkan magang dua minggu di Bali (1–14 Feb 2027) tanpa biaya untuk sekolah. Dia cocok sekali untuk sekolah kita:",vtag:"Mengajar Bahasa Inggris di Bali",sound_on:"Suara nyala",sound_off:"Suara mati",
+    fab:"Chat lewat WhatsApp",share_btn:"Kirim ke rekan guru",for_label:"Disiapkan untuk {s}",share_text:"Sudah lihat ini? Calon guru dari Swiss dengan bahasa ibu Indonesia dan Jerman serta Inggris C1, menawarkan magang dua minggu di Bali (1–14 Feb 2027) tanpa biaya untuk sekolah. Dia cocok sekali untuk sekolah kita:",ai_eye:"Terbuka sepenuhnya",ai_h:"Ya, saya membuat halaman ini dengan bantuan AI, dan saya bangga akan hal itu.",ai_p1:"Pengalaman di halaman ini adalah pengalaman saya sendiri. Untuk struktur, desain, dan susunan kalimat, saya meminta bantuan asisten AI, dan itu menghemat banyak jam.",ai_p2:"Teknologi ini akan mengubah cara guru bekerja dan cara generasi berikutnya belajar. Saya tidak mau menutup mata. Saya ingin memahaminya, memakainya dengan bijak, dan kelak mengajari anak-anak memakainya secara kritis, kreatif, dan bertanggung jawab. Saya ingin berada di barisan depan, bukan tertinggal.",vtag:"Mengajar Bahasa Inggris di Bali",sound_on:"Suara nyala",sound_off:"Suara mati",
     s1:"tahun bekerja dengan anak-anak",s2:"magang mengajar di sekolah Swiss",s3:"bahasa",s4:"biaya untuk sekolah Anda",
     why_eye:"Alasan menerima",why_h:"Peserta magang yang siap bertanggung jawab sejak hari pertama.",
     c1h:"Dia memimpin",c1p:"Empat magang mengajar dan tugas rutin sebagai guru pengganti di sekolah Swiss. Saya mengambil alih kelas dan menjalankannya.",
