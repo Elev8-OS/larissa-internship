@@ -5,6 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
+- Sortierung (Priorität, Distanz, Alter der Kinder, Aktivität, Nachfassen, Neueste, Name) und Filter «Alter der Kinder». Altersspanne steht auf jeder Schulkarte (grobe Angabe).
+- `d6e1954` Distanz und Rollerzeit.
 - Distanz und Rollerzeit ab The R Apartments (Pererenan) bei jeder Schule, dazu Distanz-Filter. Grobe Schätzung aus Kartenkoordinaten.
 - `bcd85f8` Interne Notiz direkt auf der Karte.
 - Interne Notiz direkt auf der Karte: gelbes Notizfeld mit zwei Zeilen, Antippen klappt die ganze Notiz auf, ✎ ändert sie direkt, ohne «Bearbeiten».

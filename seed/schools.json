@@ -11,7 +11,9 @@
     "phone": "+62 851 0089 1339",
     "priority": 2,
     "distKm": 18,
-    "distMin": 40
+    "distMin": 40,
+    "ageMin": 3,
+    "ageMax": 18
   },
   {
     "name": "Montessori School Bali",
@@ -25,7 +27,9 @@
     "phone": "+62 813 3950 9018",
     "priority": 1,
     "distKm": 3,
-    "distMin": 5
+    "distMin": 5,
+    "ageMin": 2,
+    "ageMax": 12
   },
   {
     "name": "Bali Island School",
@@ -38,7 +42,9 @@
     "internal": "Kontakt laut offizieller Website: info@baliis.net (allgemein), jobs@baliis.net (Anstellung), Tel +62 361 288770. Website erwähnt keine Praktika. Alternativ jobs@baliis.net in Kopie.",
     "priority": 2,
     "distKm": 20,
-    "distMin": 40
+    "distMin": 40,
+    "ageMin": 3,
+    "ageMax": 18
   },
   {
     "name": "The British School Ubud",
@@ -52,7 +58,9 @@
     "phone": "+62 821 4408 7507",
     "priority": 2,
     "distKm": 33,
-    "distMin": 70
+    "distMin": 70,
+    "ageMin": 2,
+    "ageMax": 11
   },
   {
     "name": "Sanur Independent School",
@@ -66,7 +74,9 @@
     "phone": "+62 812 3931 5989",
     "priority": 2,
     "distKm": 19,
-    "distMin": 45
+    "distMin": 45,
+    "ageMin": 3,
+    "ageMax": 14
   },
   {
     "name": "Sekolah Dyatmika",
@@ -79,7 +89,9 @@
     "internal": "KEINE E-Mail gefunden: Kontakt über dyatmika.org (Formular) oder Tel +62 361 461874 (Tes-Eintrag). Bilinguale Schule (Indonesisch/Englisch), Cambridge + nationaler Lehrplan, passt sehr gut zu Larissas Sprachen. Idealer Kandidat für einen Brief auf Indonesisch: Sprache auf 'id' stellen und Notiz übersetzen.",
     "priority": 1,
     "distKm": 21,
-    "distMin": 45
+    "distMin": 45,
+    "ageMin": 3,
+    "ageMax": 18
   },
   {
     "name": "Canggu Community School",
@@ -93,7 +105,9 @@
     "phone": "+62 851 0052 3639",
     "priority": 3,
     "distKm": 4,
-    "distMin": 10
+    "distMin": 10,
+    "ageMin": 3,
+    "ageMax": 18
   },
   {
     "name": "The Garden Early Learning Centre",
@@ -107,7 +121,9 @@
     "note": "Your play-based programme, inspired by the Australian Early Years framework and Reggio Emilia, matches what I want to learn: how young children explore, ask questions and make decisions. I train for kindergarten and primary level, and I could also help with Bahasa Indonesia in the classroom.",
     "internal": "Kontakt aus Verzeichnissen (Honeycombers, Little Steps), mehrere Quellen stimmen überein. Zweiter Standort Sanur: Jl. Mukti Sari 10B, info.sanur@thegardenbali.com, WhatsApp +62 851 9592 2941. Kein Hinweis auf Praktika.",
     "distKm": 3,
-    "distMin": 10
+    "distMin": 10,
+    "ageMin": 0.5,
+    "ageMax": 6
   },
   {
     "name": "The Anak Atelier",
@@ -121,7 +137,9 @@
     "note": "The Anak Atelier combines the Australian Early Years framework with a Reggio Emilia approach, and I am drawn to learning in small groups where children work with art, music and nature. My training is for kindergarten and primary level, and I can contribute English, Bahasa Indonesia and German.",
     "internal": "Kontakt aus Honeycombers/Little Steps. Alter 18 Monate bis 6 Jahre. Kein Hinweis auf Praktika.",
     "distKm": 25,
-    "distMin": 55
+    "distMin": 55,
+    "ageMin": 1.5,
+    "ageMax": 6
   },
   {
     "name": "Little Stars",
@@ -135,7 +153,9 @@
     "note": "Little Stars is a small, friendly school for children from 1.5 to 10 years that combines the Indonesian curriculum with the British National Curriculum. That mix of local and international teaching is where I feel at home, and I speak Bahasa Indonesia as a native language.",
     "internal": "Kontakt: admin@littlestarsbali.org, Tel +62 361 285 993 (Little Steps / Honeycombers). Kein Hinweis auf Praktika.",
     "distKm": 21,
-    "distMin": 45
+    "distMin": 45,
+    "ageMin": 1.5,
+    "ageMax": 10
   },
   {
     "name": "Pelangi School",
@@ -149,7 +169,9 @@
     "note": "Pelangi School aims to nurture creativity, happiness and curiosity alongside strong academics in a warm, family-like setting. I would like to see how this works in daily practice, from Early Years to the primary classes, and I can support lessons in English and Bahasa Indonesia.",
     "internal": "E-Mail aus Little Steps Verzeichnis, auf der Schulwebsite ist sie versteckt: vorher prüfen. Telefon +62 361 4792 577 laut Website.",
     "distKm": 27,
-    "distMin": 55
+    "distMin": 55,
+    "ageMin": 3,
+    "ageMax": 12
   },
   {
     "name": "Sunrise School Bali",
@@ -163,7 +185,9 @@
     "note": "Sunrise School teaches with inquiry-based, child-centred curricula (IEYC and IPC) and aims to develop lifelong learners in a safe, caring environment. This is close to how I learned to teach in Switzerland, and I would be happy to support your teachers for two weeks.",
     "internal": "E-Mail und WhatsApp von der offiziellen Website (Büro Mo–Fr 8–15/16 Uhr). Seite 'Career Opportunities' vorhanden, Praktika nicht erwähnt. Schule für 18 Monate bis 15 Jahre.",
     "distKm": 8,
-    "distMin": 20
+    "distMin": 20,
+    "ageMin": 1.5,
+    "ageMax": 15
   },
   {
     "name": "Lycée Français de Bali",
@@ -177,7 +201,9 @@
     "note": "Your school teaches in French, Indonesian and English from kindergarten on. I speak Bahasa Indonesia and German as native languages, English at C1 and French at B2, so multilingual teaching is something I would love to see and practise.",
     "internal": "E-Mail aus dem Quelltext der offiziellen Website entschlüsselt, Verzeichnis nennt contact@lfbali.com: beide möglich, eine davon vor dem Senden prüfen. WhatsApp Mo–Fr 9–17 Uhr. Französisch B2 von Larissa passt.",
     "distKm": 6,
-    "distMin": 15
+    "distMin": 15,
+    "ageMin": 3,
+    "ageMax": 15
   },
   {
     "name": "Sekolah Montessori Erdkinder Bali",
@@ -191,7 +217,9 @@
     "note": "Your Montessori campus in Ubud offers a preschool programme for children aged three to six, and I would like to learn how the prepared environment and careful observation work in practice. I can help in English and Bahasa Indonesia.",
     "internal": "Kontakt aus bali.live Verzeichnis, nicht von der Schule bestätigt. Facebook: erdkinderbali.",
     "distKm": 33,
-    "distMin": 70
+    "distMin": 70,
+    "ageMin": 3,
+    "ageMax": 18
   },
   {
     "name": "Balu Kids Bali",
@@ -205,7 +233,9 @@
     "note": "Balu Kids is a small kindergarten that supports independence and self-development in young children. A small group is the best place for me to learn from teachers, and I would bring warmth, Bahasa Indonesia and English.",
     "internal": "Kontakt aus bali.live Verzeichnis, nicht von der Schule bestätigt.",
     "distKm": 28,
-    "distMin": 60
+    "distMin": 60,
+    "ageMin": 1.5,
+    "ageMax": 6
   },
   {
     "name": "Sekolah Jembatan Budaya",
@@ -219,7 +249,9 @@
     "note": "Saya tertarik pada sekolah Bapak/Ibu karena mengajar dalam tiga bahasa, yaitu bahasa Indonesia, Mandarin, dan Inggris, dengan kurikulum nasional. Saya calon guru dari Swiss dengan bahasa ibu Indonesia, dan saya ingin belajar bagaimana pembelajaran multibahasa dijalankan setiap hari.",
     "internal": "Kontakt nur aus bali.live (info@jbschool-bali.com, Tel +62 361 752554). Nationaler Lehrplan, dreisprachig, keine Adresse gefunden: Adresse vor dem Senden ergänzen.",
     "distKm": 12,
-    "distMin": 30
+    "distMin": 30,
+    "ageMin": 5,
+    "ageMax": 18
   },
   {
     "name": "Doremi Preschool & Santosa Intercultural School",
@@ -233,7 +265,9 @@
     "note": "The Doremi Foundation aims to develop the whole child, with attention to character and life skills, from the preschool to Santosa Intercultural School. I would like to learn from your teachers in the early years and can support lessons in English and Bahasa Indonesia.",
     "internal": "KEINE E-Mail auf der Website. Nur WhatsApp (+62 812 3807 4498) und Tel (0361) 8956141. Per WhatsApp anfragen. Doremi Preschool: IEYC, Santosa: Cambridge.",
     "distKm": 18,
-    "distMin": 40
+    "distMin": 40,
+    "ageMin": 2,
+    "ageMax": 18
   },
   {
     "name": "Trihita Alam Eco School",
@@ -247,7 +281,9 @@
     "note": "Trihita Alam is an eco school for children from 18 months to 6 years, and the close link between learning and nature appeals to me. I would like to spend two weeks learning from your teachers and can support in English and Bahasa Indonesia.",
     "internal": "KEINE E-Mail gefunden (Website trihitaalam.com, Adresse im Verzeichnis versteckt). Nur Telefon/WhatsApp. Auf der Website nach E-Mail suchen.",
     "distKm": 19,
-    "distMin": 45
+    "distMin": 45,
+    "ageMin": 1.5,
+    "ageMax": 6
   },
   {
     "name": "Sekolah HighScope Indonesia Denpasar",
@@ -261,7 +297,9 @@
     "note": "Saya tertarik pada pembelajaran aktif yang berpusat pada anak di sekolah Bapak/Ibu, terutama di jenjang anak usia dini. Sebagai calon guru dari Swiss dengan bahasa ibu Indonesia, saya ingin belajar langsung dari para guru selama dua minggu.",
     "internal": "KEINE E-Mail gefunden. Nur Telefon/WhatsApp +62 813 3744 4646 (offizielle HighScope-Seite). Vorschule, Landesnetzwerk.",
     "distKm": 15,
-    "distMin": 35
+    "distMin": 35,
+    "ageMin": 2,
+    "ageMax": 15
   },
   {
     "name": "TK Bali Bestari",
@@ -275,7 +313,9 @@
     "note": "Saya calon guru TK dan SD dari Swiss dengan bahasa ibu Indonesia. Saya ingin belajar langsung di kelas Bapak/Ibu selama dua minggu, membantu guru, dan belajar dari cara Bapak/Ibu mendampingi anak-anak usia dini di Denpasar.",
     "internal": "E-Mail aus sekolahloka.com (Verzeichnis, nicht von der Schule bestätigt). Lokaler Kindergarten.",
     "distKm": 11,
-    "distMin": 25
+    "distMin": 25,
+    "ageMin": 4,
+    "ageMax": 12
   },
   {
     "name": "TK Harapan Nusantara",
@@ -289,7 +329,9 @@
     "note": "Saya calon guru TK dan SD dari Swiss dengan bahasa ibu Indonesia. Saya ingin belajar langsung dari para guru di sekolah Bapak/Ibu selama dua minggu pada Februari 2027, tanpa biaya bagi sekolah.",
     "internal": "E-Mail und Telefon aus sekolahloka.com (Verzeichnis, nicht bestätigt). Adresse fehlt: vor dem Senden ergänzen. Lokaler Kindergarten, Akkreditierung B.",
     "distKm": 11,
-    "distMin": 25
+    "distMin": 25,
+    "ageMin": 4,
+    "ageMax": 6
   },
   {
     "name": "TK Bhuwana Sari",
@@ -303,7 +345,9 @@
     "note": "Saya calon guru TK dan SD dari Swiss dengan bahasa ibu Indonesia. Saya ingin belajar langsung dari para guru di sekolah Bapak/Ibu selama dua minggu dan membantu kegiatan di kelas.",
     "internal": "E-Mail und Telefon aus sekolahloka.com (Verzeichnis, nicht bestätigt). Lokaler Kindergarten, Akkreditierung A.",
     "distKm": 14,
-    "distMin": 30
+    "distMin": 30,
+    "ageMin": 4,
+    "ageMax": 6
   },
   {
     "name": "Bali Public School (TK/SD)",
@@ -317,7 +361,9 @@
     "note": "Saya calon guru dari Swiss dengan bahasa ibu Indonesia, dan saya ingin belajar dari guru-guru di Bali Public School selama dua minggu. Saya siap membantu kegiatan di kelas dan membawa bahasa Inggris serta Jerman bila diperlukan.",
     "internal": "KEINE Kontaktdaten außer Adresse und Fax 0361 263855 (daftarsekolah.net). Kontakt per Besuch oder Anruf suchen. Privatschule, TK und SD.",
     "distKm": 17,
-    "distMin": 40
+    "distMin": 40,
+    "ageMin": 4,
+    "ageMax": 12
   },
   {
     "name": "Cheeky Monkeys Learning Centre",
@@ -331,7 +377,9 @@
     "note": "Cheeky Monkeys is an early education centre for children up to 10 years in Sanur. I would like to gain experience with small groups of young children and could support English activities and help with Bahasa Indonesia.",
     "internal": "Kontakt aus Honeycombers Verzeichnis, nicht bestätigt. Tel +62 361 282 420.",
     "distKm": 22,
-    "distMin": 45
+    "distMin": 45,
+    "ageMin": 1.5,
+    "ageMax": 10
   },
   {
     "name": "Umalas Kids Club",
@@ -345,7 +393,9 @@
     "note": "Umalas Kids Club offers childcare in a small, friendly setting. I would like to spend two weeks learning how you organise play, routines and learning for young children, and I can support with English, Bahasa Indonesia and German.",
     "internal": "Kontakt aus Honeycombers/Verzeichnissen. Kinderbetreuung, weniger Schulcharakter: eher Plan C.",
     "distKm": 6,
-    "distMin": 15
+    "distMin": 15,
+    "ageMin": 0.5,
+    "ageMax": 6
   },
   {
     "name": "Guidepost Montessori AYANA Bali",
@@ -359,7 +409,9 @@
     "note": "Guidepost Montessori AYANA Bali offers a Montessori programme for children from 2.5 to 6 years in English and Mandarin. I would value two weeks of observing and supporting the guides, and I can help in English and Bahasa Indonesia.",
     "internal": "E-Mail von der offiziellen AYANA-Seite. Grosse internationale Kette, Praktika wahrscheinlich über HR (careers@guidepost.hk bei Hongkong-Ausschreibungen), eher Plan C.",
     "distKm": 21,
-    "distMin": 45
+    "distMin": 45,
+    "ageMin": 2,
+    "ageMax": 6
   },
   {
     "name": "Australian Independent School Bali (AIS)",
@@ -373,7 +425,9 @@
     "note": "AIS presents itself as an inclusive school focused on the holistic development of each child. I would like to see the Australian curriculum in practice in your early and primary years, and I can contribute English, Bahasa Indonesia and German in class.",
     "internal": "E-Mail von der offiziellen Website (Campus-Adresse Bali). Grosse Schule mit Formularen (Enquiry/Apply): Praktika nicht erwähnt.",
     "distKm": 12,
-    "distMin": 25
+    "distMin": 25,
+    "ageMin": 3,
+    "ageMax": 18
   },
   {
     "name": "Sekolah Lentera Kasih & Lollypop Preschool",
@@ -387,7 +441,9 @@
     "note": "Sekolah Lentera Kasih and Lollypop Preschool combine the Indonesian national curriculum with the Cambridge programme. This mix of local and international teaching interests me, and I would be glad to learn from your teachers in the preschool and primary years.",
     "internal": "KEINE Kontaktdaten gefunden. Website: slkbali-lollypop.com, E-Mail dort suchen. Christliche SPK-Schule, nationaler und Cambridge-Lehrplan.",
     "distKm": 8,
-    "distMin": 20
+    "distMin": 20,
+    "ageMin": 2,
+    "ageMax": 15
   },
   {
     "name": "TK Negeri Pembina Denpasar",
@@ -401,6 +457,8 @@
     "note": "Saya calon guru TK dan SD dari Swiss dengan bahasa ibu Indonesia. Dengan hormat, saya memohon kesempatan belajar dan membantu di sekolah Bapak/Ibu selama dua minggu pada Februari 2027, tanpa biaya.",
     "internal": "Öffentlicher Kindergarten, Tel 0361 428724. Praktikum für Ausländerinnen läuft vermutlich über das Bildungsamt (Dinas Pendidikan): schwierig, deshalb Plan C. Akkreditierung A.",
     "distKm": 13,
-    "distMin": 30
+    "distMin": 30,
+    "ageMin": 4,
+    "ageMax": 6
   }
 ]

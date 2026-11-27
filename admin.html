@@ -142,7 +142,8 @@ function login(err){
 }
 function load(){ return api("GET","/api/schools").then(function(d){ DATA=d; render(); }).catch(function(e){ if(e.status===401) login(); else app.replaceChildren(h("div",{class:"wrap"},["Fehler: "+e.message])); }); }
 function heat(s){ return s.stats?s.stats.heat:0; }
-var TAB="school", F={q:"",st:"",pr:"",ac:"",ct:"",di:"",due:false};
+var SO="prio";
+var TAB="school", F={q:"",st:"",pr:"",ac:"",ct:"",di:"",ag:"",due:false};
 var DAY=864e5;
 function due(s){ return s.status==="sent" && Date.now()-(s.statusAt||s.created)>7*DAY; }
 function match(s,isP){
@@ -154,10 +155,23 @@ function match(s,isP){
   var hasM=!!s.contactEmail, hasW=!!(s.phone&&waNum(s));
   if(F.ct==="mail"&&!hasM) return false; if(F.ct==="wa"&&(hasM||!hasW)) return false; if(F.ct==="none"&&(hasM||hasW)) return false;
   if(!isP&&F.di){ var m=Number(F.di); if(!s.distKm) return false; if(m<0?s.distKm<=10:s.distKm>m) return false; }
+  if(!isP&&F.ag){ var r=F.ag.split("-"), lo=Number(r[0]), hi=Number(r[1]); if(!s.ageMax||s.ageMin>hi||s.ageMax<lo) return false; }
   if(F.due&&!due(s)) return false;
   return true;
 }
-function sortFn(a,b){ var pa=a.priority||9,pb=b.priority||9; return (pa-pb)||(heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); }
+function ageTxt(s){ if(!s.ageMax) return ""; var f=function(n){ return String(n).replace(".",","); }; return f(s.ageMin)+"–"+f(s.ageMax)+" J."; }
+var SORTS=[["prio","Priorität (Standard)"],["dist","Distanz: nächste zuerst"],["age","Alter: jüngste Kinder zuerst"],["agemax","Alter: breitestes Spektrum zuerst"],["act","Aktivität: meist gelesen zuerst"],["due","Nachfassen: am längsten wartend"],["new","Zuletzt hinzugefügt"],["name","Name A–Z"]];
+function sortFn(a,b){
+  var d=0, big=1e9;
+  if(SO==="dist") d=(a.distKm||big)-(b.distKm||big);
+  else if(SO==="age") d=((a.ageMax?a.ageMin:big)-(b.ageMax?b.ageMin:big))||((a.ageMax||big)-(b.ageMax||big));
+  else if(SO==="agemax") d=((b.ageMax?b.ageMax-b.ageMin:-1)-(a.ageMax?a.ageMax-a.ageMin:-1));
+  else if(SO==="act") d=heat(b)-heat(a)||(((b.stats&&b.stats.visits)||0)-((a.stats&&a.stats.visits)||0));
+  else if(SO==="due") d=((a.status==="sent"?(a.statusAt||a.created):big)-(b.status==="sent"?(b.statusAt||b.created):big));
+  else if(SO==="new") d=(b.created||0)-(a.created||0);
+  else if(SO==="name") d=a.name.localeCompare(b.name,"de");
+  if(d) return d;
+  var pa=a.priority||9,pb=b.priority||9; return (pa-pb)||(heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); }
 function render(){
   if(TAB==="log") return renderLog();
   var isP=TAB==="person";
@@ -184,14 +198,16 @@ function render(){
   var stOpts=[["","Alle"]].concat(Object.keys(isP?PST:STATUS).map(function(k){ return [k,(isP?PST:STATUS)[k]]; }));
   var q=h("input",{type:"search",placeholder:"Suchen (Name, Adresse, Notiz)",value:F.q,oninput:function(){ F.q=q.value; fill(); }});
   var dueCb=h("input",{type:"checkbox",checked:F.due,onchange:function(){ F.due=dueCb.checked; fill(); }});
-  var bar=h("div",{class:"filters"},[q,h("div",{class:"fgrid"},[
+  var soEl=h("select",{onchange:function(){ SO=soEl.value; fill(); }},SORTS.map(function(o){ return h("option",{value:o[0],selected:o[0]===SO},[o[1]]); }));
+  var bar=h("div",{class:"filters"},[q,h("div",{style:"margin-bottom:10px"},[h("label",{class:"fl"},["Sortieren nach"]),soEl]),h("div",{class:"fgrid"},[
     selF("st","Status",stOpts),
     isP?null:selF("pr","Priorität",[["","Alle"],["1","Priorität 1"],["2","Priorität 2"],["3","Priorität 3"],["0","Ohne Priorität"]]),
     selF("ac","Aktivität",[["","Alle"],["none","Nicht geöffnet"],["open","Geöffnet"],["react","Hat reagiert"]]),
     isP?null:selF("di","Distanz (Roller)",[["","Alle"],["10","bis 10 km"],["20","bis 20 km"],["30","bis 30 km"],["-1","über 10 km"]]),
+    isP?null:selF("ag","Alter der Kinder",[["","Alle"],["0-3","Krippe / Kleinkinder (bis 3)"],["4-6","Kindergarten (4–6)"],["7-12","Primarstufe (7–12)"],["13-18","Oberstufe (13+)"]]),
     selF("ct","Kontakt",[["","Alle"],["mail","Mit E-Mail"],["wa","Nur WhatsApp"],["none","Kein Kontakt"]])]),
     h("div",{class:"row",style:"align-items:center"},[h("label",{class:"chk"},[dueCb," Nachfassen fällig (gesendet vor 7+ Tagen)"]),
-      h("button",{class:"btn sm line",onclick:function(){ F={q:"",st:"",pr:"",ac:"",ct:"",di:"",due:false}; render(); }},["Zurücksetzen"])])]);
+      h("button",{class:"btn sm line",onclick:function(){ F={q:"",st:"",pr:"",ac:"",ct:"",di:"",ag:"",due:false}; render(); }},["Zurücksetzen"])])]);
   fill();
   app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,cards,bar,count,listBox])]));
 }
@@ -252,7 +268,7 @@ function drag(grip,s,isP){
     grip.addEventListener("pointermove",move); grip.addEventListener("pointerup",end); grip.addEventListener("pointercancel",cancel);
   });
 }
-function distLine(s){ if(!s.distKm) return null; return h("div",{class:"dist",title:"Grobe Schätzung ab The R Apartments, Pererenan, mit dem Roller"},["🛵 ca. "+s.distKm+" km · ca. "+s.distMin+" Min. ab Pererenan"]); }
+function distLine(s){ if(!s.distKm&&!s.ageMax) return null; return h("div",{class:"dist",title:"Grobe Schätzungen: Roller ab The R Apartments, Pererenan; Altersspanne der Kinder"},[(s.distKm?"🛵 ca. "+s.distKm+" km · ca. "+s.distMin+" Min. ab Pererenan":"")+(s.distKm&&s.ageMax?"  ·  ":"")+(s.ageMax?"🧒 "+ageTxt(s):"")]); }
 function noteBox(s){
   var box=h("div",{class:"nb"+(s.internal?"":" empty")});
   function show(){
