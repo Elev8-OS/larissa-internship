@@ -180,19 +180,20 @@ async function api(req, res, url) {
     try {
       const b = JSON.parse(await readBody(req, 2048));
       let u = String(b.url || "").trim();
-      if (!/^https?:\/\//i.test(u)) throw new Error("Bitte einen Google-Maps-Link einfügen");
+      const cm = /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(u);
+      if (cm) {
+        const lat = Number(cm[1]), lng = Number(cm[2]);
+        const dup0 = store.findDuplicate({ name: "", lat, lng });
+        let address0 = "", name0 = "";
+        try { const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=" + lat + "&lon=" + lng, { headers: { "User-Agent": "larissa-internship-admin/1.0" }, signal: AbortSignal.timeout(6000) }); const j = await r.json(); address0 = j.display_name || ""; name0 = j.name || ""; } catch (e) {}
+        return json(res, 200, Object.assign({ address: address0, name: name0, lat, lng, dup: dup0 ? dup0.name : "" }, geo.fromHome(lat, lng)));
+      }
+      if (!/^https?:\/\//i.test(u)) throw new Error("Bitte einen Google-Maps-Link oder Koordinaten einfügen");
       const okHost = (x) => /(^|\.)(google\.[a-z.]+|goo\.gl|maps\.app\.goo\.gl)$/i.test(new URL(x).hostname);
       if (!okHost(u)) throw new Error("Das ist kein Google-Maps-Link");
-      let found = geo.parseMaps(u);
-      for (let i = 0; i < 5 && (!found.lat || !found.name); i++) {
-        const r = await fetch(u, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
-        const loc = r.headers.get("location");
-        if (!loc) break;
-        u = new URL(loc, u).toString();
-        if (!okHost(u)) break;
-        found = geo.parseMaps(u);
-      }
-      if (!found.lat) throw new Error("Im Link steht kein Ort. Öffne die Schule in Google Maps, tippe auf Teilen und kopiere den Link.");
+      const found = await geo.resolveMaps(u, okHost);
+      if (!found.lat) console.error("maps lookup failed:", found.trail);
+      if (!found.lat) throw new Error("Kein Standort im Link gefunden (Ende: " + found.trail + "). Tipp: Koordinaten wie «-8.65, 115.14» oder den langen Link aus dem Browser einfügen.");
       let address = "";
       try {
         const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=" + found.lat + "&lon=" + found.lng, { headers: { "User-Agent": "larissa-internship-admin/1.0" }, signal: AbortSignal.timeout(6000) });
