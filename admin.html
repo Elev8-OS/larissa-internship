@@ -49,6 +49,12 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .dz small{font-weight:800;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:4px 6px 0}
 .bub{padding:9px 14px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:transform .1s}
 .bub.cur{border-color:var(--moss)}.bub.hot{background:var(--sun);border-color:var(--sun);transform:scale(1.07)}
+.nb{display:flex;gap:8px;align-items:flex-start;background:#FFF8E6;border:1px solid #F0DDA8;border-radius:12px;padding:8px 10px;margin:8px 0;font-size:14px}
+.nb.empty{background:transparent;border:1px dashed var(--line);color:var(--muted)}
+.nt{flex:1;cursor:pointer;white-space:pre-wrap;word-break:break-word}
+.nt.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.np{border:0;background:transparent;font-size:17px;cursor:pointer;padding:0 4px;color:var(--muted)}
+.ne{min-height:90px}
 .filters{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
 .filters>input{margin-bottom:10px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:6px}
@@ -243,6 +249,23 @@ function drag(grip,s,isP){
     grip.addEventListener("pointermove",move); grip.addEventListener("pointerup",end); grip.addEventListener("pointercancel",cancel);
   });
 }
+function noteBox(s){
+  var box=h("div",{class:"nb"+(s.internal?"":" empty")});
+  function show(){
+    box.className="nb"+(s.internal?"":" empty"); box.title=s.internal?"Tippen: ganze Notiz ein-/ausklappen":"";
+    var txt=h("div",{class:"nt clamp"},[s.internal||"Notiz hinzufügen"]);
+    txt.onclick=function(){ if(!s.internal) return edit_(); txt.classList.toggle("clamp"); };
+    var pen=h("button",{class:"np",title:"Notiz bearbeiten",onclick:function(e){ e.stopPropagation(); edit_(); }},["✎"]);
+    box.replaceChildren(h("span",{class:"ni"},["📝"]),txt,pen);
+  }
+  function edit_(){
+    var ta=h("textarea",{class:"ne"},[s.internal||""]);
+    function save(){ var v=ta.value.trim(); if(v===(s.internal||"")){ show(); return; } api("PUT","/api/schools/"+s.id,{internal:v}).then(function(){ s.internal=v; show(); toast("Notiz gespeichert"); }).catch(function(x){ toast(x.message); }); }
+    ta.onblur=save;
+    box.replaceChildren(ta); ta.focus();
+  }
+  show(); return box;
+}
 function grip(s,isP){ var g=h("span",{class:"grip",title:"Ziehen: links Priorität und Status wählen"},["⠿"]); drag(g,s,isP); return g; }
 function card(n,l){ return h("div",{class:"card"},[h("b",{},[String(n)]),h("span",{},[l])]); }
 function schoolCard(s){
@@ -259,7 +282,7 @@ function schoolCard(s){
       t.uniq>1?h("span",{class:"badge hot"},["Wurde wohl weitergeleitet"]):null]):h("div",{class:"stats sub"},["Noch nicht geöffnet. Link: "+link(s)]),
     chips.length?h("div",{class:"chips"},chips):null,
     s.note?h("div",{class:"sub"},["Persönlicher Absatz: "+(s.note.length>110?s.note.slice(0,110)+"…":s.note)]):null,
-    s.internal?h("div",{class:"sub"},["Notiz: "+s.internal]):null,
+    noteBox(s),
     h("div",{class:"row"},[
       h("button",{class:"btn sm",onclick:function(){ copy(link(s),"Link kopiert"); }},["Link kopieren"]),
       h("button",{class:"btn sm line",onclick:function(){ copy(waText(s),"WhatsApp-Text kopiert"); }},["WhatsApp-Text"]),
@@ -287,7 +310,7 @@ function personCard(s){
       h("span",{},["Ø Zeit ",h("b",{},[dur(t.avgActive)])]),h("span",{},["zuletzt ",h("b",{},[ago(t.last)])]),
       t.uniq>1?h("span",{class:"badge hot"},["Wurde weitergeleitet"]):null]):h("div",{class:"stats sub"},["Noch nicht geöffnet. Link: "+link(s)]),
     chips.length?h("div",{class:"chips"},chips):null,
-    s.internal?h("div",{class:"sub"},["Notiz: "+s.internal]):null,
+    noteBox(s),
     h("div",{class:"row"},[
       h("a",{class:"btn sm",href:waLink(s,shareText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none"},["💬 Per WhatsApp senden"]),
       h("a",{class:"btn sm line",href:"mailto:?subject="+encodeURIComponent("Kurze Bitte: Praktikum in Bali")+"&body="+encodeURIComponent(shareText(s)),style:"text-decoration:none"},["✉ Per Mail senden"]),
