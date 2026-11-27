@@ -120,10 +120,10 @@ function login(err){
 }
 function load(){ return api("GET","/api/schools").then(function(d){ DATA=d; render(); }).catch(function(e){ if(e.status===401) login(); else app.replaceChildren(h("div",{class:"wrap"},["Fehler: "+e.message])); }); }
 function heat(s){ return s.stats?s.stats.heat:0; }
-var TAB="school";
+var TAB="school", PF=0;
 function render(){
   var isP=TAB==="person";
-  var list=DATA.schools.filter(function(x){ return (x.kind==="person")===isP; }).sort(function(a,b){ return (heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); });
+  var list=DATA.schools.filter(function(x){ return (x.kind==="person")===isP; }).filter(function(x){ return !PF||x.priority===PF; }).sort(function(a,b){ var pa=a.priority||9,pb=b.priority||9; return (pa-pb)||(heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); });
   var opened=0,wa=0,follow=0,visits=0;
   list.forEach(function(s){ var t=s.stats; if(t&&t.visits){opened++; visits+=t.visits;} if(t) wa+=(t.c.wa||0)+(t.c.mail||0); if(s.status==="sent"&&t&&t.visits) follow++; });
   var g=DATA.general;
@@ -132,11 +132,12 @@ function render(){
     h("a",{class:"btn ghost",href:"/api/export"},["Backup"]),
     h("button",{class:"btn ghost",onclick:function(){ api("POST","/api/logout",{}).then(function(){ login(); }); }},["Abmelden"])])]);
   var tabs=h("div",{class:"row",style:"margin:14px 0"},[["school","Schulen"],["person","Teilen-Register"]].map(function(t){ return h("button",{class:"btn sm"+(TAB===t[0]?"":" line"),onclick:function(){ TAB=t[0]; render(); }},[t[1]+" ("+DATA.schools.filter(function(x){ return (x.kind==="person")===(t[0]==="person"); }).length+")"]); }));
+  var pf=isP?null:h("div",{class:"row",style:"margin:0 0 12px"},[[0,"Alle"],[1,"Priorität 1"],[2,"Priorität 2"],[3,"Priorität 3"]].map(function(t){ return h("button",{class:"btn sm"+(PF===t[0]?"":" line"),onclick:function(){ PF=t[0]; render(); }},[t[1]]); }));
   var cards=h("div",{class:"cards"},[
     card(list.length,isP?"Personen im Register":"Schulen erfasst"),card(opened,"Link geöffnet"),card(visits,"Öffnungen gesamt"),card(wa,"Klicks auf WhatsApp/E-Mail"),card(follow,"Gesendet & gelesen, bald nachfassen"),
     card(g?g.visits:0,"Aufrufe der allgemeinen Seite")]);
   var body=list.length?list.map(isP?personCard:schoolCard):[h("div",{class:"empty"},[(isP?"Noch niemand erfasst. Mit «+ Person» legst du jemanden an, der die Seite weiterverbreiten soll, und bekommst einen eigenen Link zum Teilen.":"Noch keine Schule erfasst. Mit «+ Schule» oben legst du die erste an und bekommst sofort einen eigenen Link.")])];
-  app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,cards].concat(body.map(function(x){ return x; })))]));
+  app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,pf,cards].concat(body.map(function(x){ return x; })))]));
 }
 function card(n,l){ return h("div",{class:"card"},[h("b",{},[String(n)]),h("span",{},[l])]); }
 function schoolCard(s){
@@ -144,7 +145,7 @@ function schoolCard(s){
   var chips=Object.keys(EV).filter(function(k){ return c[k]; }).map(function(k){ return h("span",{class:"chip"+(HOT[k]?" on":"")},[EV[k]+" ×"+c[k]]); });
   var follow=s.status==="sent"&&t&&t.visits;
   var el=h("div",{class:"school h"+hv},[
-    h("div",{class:"top"},[h("div",{},[h("h3",{},[s.name]),h("div",{class:"sub"},[[s.contactName,s.contactEmail,s.phone?"WA "+s.phone:""].filter(Boolean).join(" · ")||"Keine Kontaktperson erfasst",", Sprache: "+LN[s.lang]].join(""))]),
+    h("div",{class:"top"},[h("div",{},[h("h3",{},[(s.priority?"P"+s.priority+" · ":"")+s.name]),h("div",{class:"sub"},[[s.contactName,s.contactEmail,s.phone?"WA "+s.phone:""].filter(Boolean).join(" · ")||"Keine Kontaktperson erfasst",", Sprache: "+LN[s.lang]].join(""))]),
       h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow?h("span",{class:"badge follow"},["Nachfassen"]):null,
         h("select",{class:"st",onchange:function(ev){ api("PUT","/api/schools/"+s.id,{status:ev.target.value}).then(load); }},Object.keys(STATUS).map(function(k){ return h("option",{value:k,selected:k===s.status},[STATUS[k]]); }))])]),
     t&&t.visits?h("div",{class:"stats"},[
@@ -205,11 +206,11 @@ function details(s){
   return box;
 }
 function edit(s,kind){
-  var isNew=!s, isP=(s?s.kind:kind)==="person"; s=s||{kind:isP?"person":"school",name:"",phone:"",address:"",contactName:"",contactEmail:"",salutation:"team",lang:isP?"de":"en",note:"",internal:"",status:"draft"};
+  var isNew=!s, isP=(s?s.kind:kind)==="person"; s=s||{kind:isP?"person":"school",priority:0,name:"",phone:"",address:"",contactName:"",contactEmail:"",salutation:"team",lang:isP?"de":"en",note:"",internal:"",status:"draft"};
   var f={}; function field(label,key,el,hint){ f[key]=el; return [h("label",{},[label]),el,hint?h("div",{class:"hint"},[hint]):null]; }
   function inp(key,type){ return h("input",{type:type||"text",value:s[key]||"",maxlength:key==="name"?90:120}); }
-  function sel(key,opts){ return h("select",{},Object.keys(opts).map(function(k){ return h("option",{value:k,selected:k===s[key]},[opts[k]]); })); }
-  function F(label,key,el,hint){ return isP&&!{name:1,phone:1,lang:1,status:1,internal:1}[key]?[]:field(label,key,el,hint); }
+  function sel(key,opts){ return h("select",{},Object.keys(opts).map(function(k){ return h("option",{value:k,selected:k===String(s[key])},[opts[k]]); })); }
+  function F(label,key,el,hint){ return isP&&!{name:1,phone:1,lang:1,status:1,internal:1,priority:1}[key]?[]:field(label,key,el,hint); }
   var dlg=h("dialog",{});
   var form=h("form",{method:"dialog"},[h("h2",{},[isP?(isNew?"Neue Person":"Person bearbeiten"):(isNew?"Neue Schule":"Schule bearbeiten")])]
     .concat(F(isP?"Name der Person *":"Name der Schule *","name",inp("name")))
@@ -217,7 +218,7 @@ function edit(s,kind){
     .concat(F("Adresse (erscheint im Brief)","address",h("textarea",{style:"min-height:64px"},[s.address||""]),"Eine Zeile pro Adresszeile, z. B. Strasse, PLZ Ort, Bali, Indonesia"))
     .concat(isP?[]:[h("div",{class:"two"},[h("div",{},field("Kontaktperson","contactName",inp("contactName"))),h("div",{},field("Anrede","salutation",sel("salutation",{team:"Team / unbekannt",ms:"Frau / Ibu / Ms",mr:"Herr / Bapak / Mr"})))])])
     .concat(F("E-Mail der Schule","contactEmail",inp("contactEmail","email")))
-    .concat(F("Sprache der Seite und des Briefs","lang",sel("lang",LN)))
+    .concat(F("Priorität (1 = zuerst anfragen)","priority",sel("priority",{0:"Keine",1:"1 · sehr passend",2:"2 · passend",3:"3 · Plan C"}))).concat(F("Sprache der Seite und des Briefs","lang",sel("lang",LN)))
     .concat(F("Persönlicher Absatz (erscheint auf der Seite und im Brief)","note",h("textarea",{},[s.note||""]),"In der oben gewählten Sprache schreiben. Zum Beispiel, was dich genau an dieser Schule begeistert."))
     .concat(F("Status","status",sel("status",STATUS)))
     .concat(F(isP?"Notiz (z. B. wie du die Person kennst)":"Interne Notiz (nur für dich)","internal",h("textarea",{style:"min-height:60px"},[s.internal||""])))
