@@ -518,5 +518,20 @@
     "ageMax": 6,
     "lat": -8.6362645,
     "lng": 115.2111507
+  },
+  {
+    "name": "Cornerstone College Canggu",
+    "kind": "school",
+    "address": "Jl. Beringin No. 88A\nCanggu, Kuta Utara, Badung\nBali 80361, Indonesia",
+    "contactEmail": "cornerstonecollegecanggu@gmail.com",
+    "phone": "+62 811 2520 5000",
+    "salutation": "team",
+    "lang": "en",
+    "priority": 0,
+    "ageMin": 6,
+    "ageMax": 13,
+    "note": "I read that Cornerstone College Canggu opens in July 2027 with its own digital lab, and I would love to learn how a new school is built from the ground up. I know that my dates, 1 to 14 February 2027, fall before your opening, so I am not asking for classroom placement. I would be glad to hear whether a short visit, a conversation about a later internship, or an introduction to a partner school would be possible. I speak Indonesian, German, English and French and can bring ideas for early primary teaching.",
+    "internal": "ACHTUNG: Die Schule eröffnet erst im Juli 2027 (Schuljahr 2027/28), im Februar 2027 gibt es dort noch keine Schüler. Ein Praktikum vom 1. bis 14. Feb. ist daher kaum möglich, der Absatz fragt stattdessen nach Besuch, späterem Praktikum oder Partnerschule. Daten von cornerstonecanggu.com: E-Mail ist eine Gmail-Adresse, Telefon = WhatsApp. Stufen laut Website: Grade 1–6 und 7 (weitere folgen), IGCSE/AS-Level. Zweiter Standort: Morphoo School Kerobokan, Jl. Persada 58 (besteht seit 2022). Ob Morphoo zur selben Gruppe gehört, ist unklar: dort nachfragen.",
+    "fill": true
   }
 ]
