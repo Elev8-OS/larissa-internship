@@ -196,16 +196,11 @@ async function api(req, res, url) {
       if (!found.lat) console.error("maps lookup failed:", found.trail);
       if (found.lat && !geo.inID(found.lat, found.lng)) { found.lat = null; }
       if (!found.lat && (found.address || found.name)) {
-        // Link only carries a text query (name + address): look the place up in OpenStreetMap
-        const tries = [(found.name + ", " + (found.address || "")).replace(/, $/, ""), found.name + ", Bali", found.address].filter((x) => x && x.trim().length > 3);
-        for (const q of tries) {
-          try {
-            const r = await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=id&q=" + encodeURIComponent(q), { headers: { "User-Agent": "larissa-internship-admin/1.0" }, signal: AbortSignal.timeout(7000) });
-            const j = await r.json();
-            if (j && j[0] && geo.inID(Number(j[0].lat), Number(j[0].lon))) { found.lat = Number(j[0].lat); found.lng = Number(j[0].lon); found.approx = q !== tries[0]; break; }
-          } catch (e) {}
-        }
+        const gc = await geo.geocode(found.name, found.address);
+        if (gc) { found.lat = gc.lat; found.lng = gc.lng; found.approx = gc.approx; console.log("maps geocoded via", gc.src); }
+        else console.error("maps geocode failed for:", found.name, "|", found.address);
       }
+      if (!found.lat && (found.name || found.address)) return json(res, 200, { name: found.name, address: found.address || "", nopos: true, dup: (store.findDuplicate({ name: found.name }) || {}).name || "" });
       if (!found.lat) throw new Error("Kein Standort im Link gefunden (Ende: " + found.trail + "). Tipp: Koordinaten wie «-8.65, 115.14» oder den langen Link aus dem Browser einfügen.");
       let address = found.address || "";
       if (!address) try {
