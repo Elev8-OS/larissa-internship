@@ -5,7 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Kontaktsuche korrigiert: falsche oder geparkte Domains werden übersprungen, geschützte E-Mail-Adressen (Cloudflare) werden gelesen, weitere Treffer und Domain-Varianten werden geprüft.
+- Optional mit Claude: Ist `ANTHROPIC_API_KEY` gesetzt, liest Claude die Website der Schule und schreibt den persönlichen Absatz, erkennt Altersstufe und warnt bei Hinweisen wie später Eröffnung. Ohne Key bleibt die Regelsuche.
+- `df67be7` Kontaktsuche korrigiert: falsche oder geparkte Domains werden übersprungen, geschützte E-Mail-Adressen (Cloudflare) werden gelesen, weitere Treffer und Domain-Varianten werden geprüft.
 - `c92af76` Maps-Import sucht jetzt selbst Website, E-Mail, Telefon/WhatsApp, Altersstufe und Sprache der Schule und schlägt einen Absatz für Seite und Brief vor. Nur leere Felder werden gefüllt.
 - `7aa90a8` Cornerstone College Canggu vervollständigt (E-Mail, WhatsApp, Altersstufen, persönlicher Absatz, Hinweis zur Eröffnung im Juli 2027). Vorhandene Einträge werden nur in leeren Feldern ergänzt.
 - `688de24` Korrektur: Adress-Aufbereitung der Standortsuche schnitt «Kabupaten» falsch ab.
