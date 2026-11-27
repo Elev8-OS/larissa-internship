@@ -5,7 +5,7 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Wochenrückblick-Mail übersichtlicher: Zeitraum, Abschnitte mit Linien und Aufzählungen, Gesamtstand, Nachfassen, Termine und nächste Schulen, Link zum Backend.
+- `005f3b4` Wochenrückblick-Mail übersichtlicher: Zeitraum, Abschnitte mit Linien und Aufzählungen, Gesamtstand, Nachfassen, Termine und nächste Schulen, Link zum Backend.
 - `1660ef4` Changelog: fehlende Commit-IDs ergänzt.
 - Korrektur: Fehlende Commit-IDs im Changelog ergänzt.
 - `6414413` Neue Startseite «Heute»: Nachfassen fällig, Termine, beste Entwürfe zum Anschreiben und Wochenrückblick (mit Mail-Knopf).
@@ -38,6 +38,7 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 - `86d35ce` Formeller Lebenslauf und Motivationsschreiben auf Englisch, Deutsch und Indonesisch.
 
 ### Website
+- Korrektur: Auf der Seite stand «drei Sprachen», es sind vier (Deutsch, Indonesisch, Englisch, Französisch). Angepasst in Titel-Text und Sprachenkarte (EN/DE/ID).
 - `6dbe65f`, `9dd3eb5`, `448edf5`, `f18cdcf` Impressum, Datenschutz und Haftungsausschluss (EN/DE/ID), unscheinbar im Fussbereich.
 - `d113205` Begrüssungsvideo von Larissa unter dem Seitenanfang.
 - `7c4a396` Abschnitt «15-Minuten-Videogespräch» (EN/DE/ID).
