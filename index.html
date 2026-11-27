@@ -232,7 +232,9 @@ footer ul{padding-left:18px;margin:8px 0 0}
 .fbox h2{font-size:clamp(24px,4vw,36px);margin:4px 0 10px}
 .fbox p{font-size:19px;margin:0;white-space:pre-line}
 .priv{margin-top:10px;font-size:13px;opacity:.8}
-.imp{margin-top:10px;font-size:13px}.imp summary{cursor:pointer;color:var(--paddy)}.imp p{margin:8px 0 0;max-width:70ch;opacity:.9;font-size:12.5px;line-height:1.5}
+.imp{margin-top:22px;font-size:11px;opacity:.5;border:0;border-top:1px solid rgba(197,218,187,.15);border-radius:0;background:none;padding:10px 0 0;box-shadow:none}.imp:hover,.imp[open]{opacity:.8}
+.imp summary{display:inline;padding:0;font:500 11px var(--body);color:inherit;cursor:pointer}.imp summary::after{content:none}.imp[open] summary::after{content:none}.imp summary:hover{text-decoration:underline}
+.imp p{margin:8px 0 0;max-width:70ch;font-size:11px;line-height:1.5}
 /* downloads */
 .dl{margin-top:34px;padding-top:26px;border-top:1px solid rgba(197,218,187,.35)}
 .dl h3{font-family:var(--display);font-size:22px;margin:0 0 6px;color:var(--paper)}
@@ -474,15 +476,15 @@ footer ul{padding-left:18px;margin:8px 0 0}
   <div class="wrap">
     <div data-i18n="ft_line"></div>
     <div class="priv" data-i18n="priv"></div>
-    <details class="imp"><summary data-i18n="imp_h"></summary>
-      <p data-i18n="imp_1"></p><p data-i18n="imp_2"></p><p data-i18n="imp_3"></p><p data-i18n="imp_4"></p><p data-i18n="imp_5"></p><p data-i18n="imp_6"></p><p data-i18n="imp_7"></p><p data-i18n="imp_8"></p>
-    </details>
     <div style="margin-top:12px"><b data-i18n="ft_src"></b></div>
     <ul>
       <li><a href="https://www.phsg.ch/sites/default/files/download/2026/Aufnahmereglement.pdf">PHSG Aufnahmereglement</a></li>
       <li><a href="https://www.berufsberatung.ch/de/aus-weiterbildungen/paedagogische-hochschule-stgallen-phsg/primary-education-lehrdiplom">berufsberatung.ch: Primary Education PHSG</a></li>
       <li><a href="https://eurydice.eacea.ec.europa.eu/national-education-systems/switzerland/initial-education-teachers-working-early-childhood-and">Eurydice: Switzerland, initial education of teachers</a></li>
     </ul>
+    <details class="imp"><summary data-i18n="imp_h"></summary>
+      <p data-i18n="imp_1"></p><p data-i18n="imp_2"></p><p data-i18n="imp_3"></p><p data-i18n="imp_4"></p><p data-i18n="imp_5"></p><p data-i18n="imp_6"></p><p data-i18n="imp_7"></p><p data-i18n="imp_8"></p>
+    </details>
   </div>
 </footer>
 
