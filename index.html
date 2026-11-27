@@ -220,6 +220,13 @@ footer ul{padding-left:18px;margin:8px 0 0}
 .lb img{width:min(88vw,520px);height:min(88vw,520px);border-radius:50%;box-shadow:0 0 0 6px var(--paddy),0 20px 60px rgba(0,0,0,.5);background:var(--paper)}
 .lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:700 22px/1 var(--body);cursor:pointer}
 /* personal note + privacy */
+.hmsg{padding:40px 0 8px}
+.hmsg-grid{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center}
+.hmsg .hv{width:100%;max-width:260px}
+.hmsg .hv video{object-fit:cover}
+.hmsg h2{font-size:clamp(30px,5vw,48px);margin:6px 0 10px}
+.hmsg p{font-size:18px;color:var(--muted)}
+@media(max-width:640px){.hmsg-grid{grid-template-columns:1fr;justify-items:center;text-align:center}}
 .forus{padding:34px 0 0}.forus[hidden]{display:none}
 .fbox{background:var(--white);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:18px;padding:24px 26px}
 .fbox h2{font-size:clamp(24px,4vw,36px);margin:4px 0 10px}
@@ -306,6 +313,13 @@ footer ul{padding-left:18px;margin:8px 0 0}
     <h2 id="forusH"></h2>
     <p id="forusP"></p>
   </div></div>
+</section>
+
+<section id="hello" class="hmsg">
+  <div class="wrap hmsg-grid">
+    <div class="vbox hv"><video id="helloVid" controls playsinline preload="metadata" poster="/media/hello.jpg"><source src="/media/hello.mp4" type="video/mp4"></video></div>
+    <div><div class="eyebrow" data-i18n="hello_e"></div><h2 data-i18n="hello_h"></h2><p data-i18n="hello_p"></p></div>
+  </div>
 </section>
 
 <section id="why">
@@ -525,7 +539,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     ct_eye:"Let's talk",ct_h:"Say hello.",ct_p:"Ten minutes is enough. Does your school have room for me in February?",
     copy_email:"Copy email",copied:"Copied",
     ft_line:"Larissa Wyss · Student teacher, St. Gallen University of Teacher Education (PHSG) · 2026",ft_src:"Sources for the Swiss teacher-training facts",
-    call_h:"A 15-minute video call",call_p:"The easiest way to get to know me: a short, relaxed call, no preparation needed. I am happy to answer questions about my training, my languages and the two weeks.",call_1:"15 minutes, via WhatsApp video, Google Meet or Zoom, whatever suits you",call_2:"Bali is 7 hours ahead of Switzerland in winter: 3–5 pm in Bali is 8–10 am for me, and I can also adapt",call_3:"I can join with my mentor or show a short sample lesson if you like",call_btn:"Suggest a time on WhatsApp",call_wa:"Hello Larissa, I would like to arrange a short video call. These times suit me: ",wa_text:"Hello Larissa, I saw your internship application for 1–14 February 2027.",mail_sub:"Internship 1–14 February 2027",
+    call_h:"A 15-minute video call",call_p:"The easiest way to get to know me: a short, relaxed call, no preparation needed. I am happy to answer questions about my training, my languages and the two weeks.",call_1:"15 minutes, via WhatsApp video, Google Meet or Zoom, whatever suits you",call_2:"Bali is 7 hours ahead of Switzerland in winter: 3–5 pm in Bali is 8–10 am for me, and I can also adapt",call_3:"I can join with my mentor or show a short sample lesson if you like",call_btn:"Suggest a time on WhatsApp",call_wa:"Hello Larissa, I would like to arrange a short video call. These times suit me: ",hello_e:"Say hello",hello_h:"A minute with me",hello_p:"Press play to hear me introduce myself, in my own words. Sound is on.",wa_text:"Hello Larissa, I saw your internship application for 1–14 February 2027.",mail_sub:"Internship 1–14 February 2027",
     greets:[["Grüezi","Swiss German"],["Halo","Bahasa Indonesia"],["Hello","English"],["Bonjour","French"]],
     steps:[
       {w:"08/2020",t:"Childminder",d:"Where I started working with children."},
@@ -584,7 +598,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     ct_eye:"Sprechen wir",ct_h:"Sagen Sie Hallo.",ct_p:"Zehn Minuten reichen. Hat Ihre Schule im Februar Platz für mich?",
     copy_email:"E-Mail kopieren",copied:"Kopiert",
     ft_line:"Larissa Wyss · Studierende, Pädagogische Hochschule St.Gallen (PHSG) · 2026",ft_src:"Quellen zu den Fakten über die Schweizer Lehrerbildung",
-    call_h:"Ein 15-Minuten-Videogespräch",call_p:"Der einfachste Weg, mich kennenzulernen: ein kurzes, entspanntes Gespräch ohne Vorbereitung. Gerne beantworte ich Fragen zu meiner Ausbildung, meinen Sprachen und den zwei Wochen.",call_1:"15 Minuten per WhatsApp-Video, Google Meet oder Zoom, wie es Ihnen passt",call_2:"Bali ist im Winter 7 Stunden voraus: 15–17 Uhr in Bali sind 8–10 Uhr bei mir, ich kann mich aber auch anpassen",call_3:"Auf Wunsch mit meiner Mentorin oder mit einer kurzen Beispiellektion",call_btn:"Zeit per WhatsApp vorschlagen",call_wa:"Guten Tag Larissa, ich möchte ein kurzes Videogespräch vereinbaren. Diese Zeiten passen mir: ",wa_text:"Guten Tag Larissa, ich habe Ihre Praktikumsbewerbung für den 1.–14. Februar 2027 gesehen.",mail_sub:"Praktikum 1.–14. Februar 2027",
+    call_h:"Ein 15-Minuten-Videogespräch",call_p:"Der einfachste Weg, mich kennenzulernen: ein kurzes, entspanntes Gespräch ohne Vorbereitung. Gerne beantworte ich Fragen zu meiner Ausbildung, meinen Sprachen und den zwei Wochen.",call_1:"15 Minuten per WhatsApp-Video, Google Meet oder Zoom, wie es Ihnen passt",call_2:"Bali ist im Winter 7 Stunden voraus: 15–17 Uhr in Bali sind 8–10 Uhr bei mir, ich kann mich aber auch anpassen",call_3:"Auf Wunsch mit meiner Mentorin oder mit einer kurzen Beispiellektion",call_btn:"Zeit per WhatsApp vorschlagen",call_wa:"Guten Tag Larissa, ich möchte ein kurzes Videogespräch vereinbaren. Diese Zeiten passen mir: ",hello_e:"Kurz hallo sagen",hello_h:"Eine Minute mit mir",hello_p:"Drücken Sie auf Play, dann stelle ich mich in meinen eigenen Worten vor.",wa_text:"Guten Tag Larissa, ich habe Ihre Praktikumsbewerbung für den 1.–14. Februar 2027 gesehen.",mail_sub:"Praktikum 1.–14. Februar 2027",
     greets:[["Grüezi","Schweizerdeutsch"],["Halo","Bahasa Indonesia"],["Hello","Englisch"],["Bonjour","Französisch"]],
     steps:[
       {w:"08/2020",t:"Kinderbetreuerin",d:"Hier begann meine Arbeit mit Kindern."},
@@ -643,7 +657,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     ct_eye:"Mari bicara",ct_h:"Sapa saya.",ct_p:"Sepuluh menit sudah cukup. Adakah tempat untuk saya di sekolah Anda pada bulan Februari?",
     copy_email:"Salin surel",copied:"Tersalin",
     ft_line:"Larissa Wyss · Mahasiswi keguruan, Universitas Keguruan St. Gallen (PHSG) · 2026",ft_src:"Sumber fakta tentang pendidikan guru di Swiss",
-    call_h:"Panggilan video 15 menit",call_p:"Cara termudah untuk mengenal saya: percakapan singkat dan santai, tanpa persiapan. Saya senang menjawab pertanyaan tentang pendidikan saya, bahasa yang saya kuasai, dan dua minggu magang.",call_1:"15 menit lewat video WhatsApp, Google Meet, atau Zoom, sesuai kenyamanan Bapak/Ibu",call_2:"Bali lebih cepat 7 jam dari Swiss pada musim dingin: pukul 15.00–17.00 di Bali adalah 08.00–10.00 bagi saya, dan saya bisa menyesuaikan",call_3:"Jika berkenan, bersama mentor saya atau dengan contoh pelajaran singkat",call_btn:"Usulkan waktu lewat WhatsApp",call_wa:"Halo Larissa, saya ingin mengatur panggilan video singkat. Waktu yang cocok untuk saya: ",wa_text:"Halo Larissa, saya melihat lamaran magang Anda untuk 1–14 Februari 2027.",mail_sub:"Magang 1–14 Februari 2027",
+    call_h:"Panggilan video 15 menit",call_p:"Cara termudah untuk mengenal saya: percakapan singkat dan santai, tanpa persiapan. Saya senang menjawab pertanyaan tentang pendidikan saya, bahasa yang saya kuasai, dan dua minggu magang.",call_1:"15 menit lewat video WhatsApp, Google Meet, atau Zoom, sesuai kenyamanan Bapak/Ibu",call_2:"Bali lebih cepat 7 jam dari Swiss pada musim dingin: pukul 15.00–17.00 di Bali adalah 08.00–10.00 bagi saya, dan saya bisa menyesuaikan",call_3:"Jika berkenan, bersama mentor saya atau dengan contoh pelajaran singkat",call_btn:"Usulkan waktu lewat WhatsApp",call_wa:"Halo Larissa, saya ingin mengatur panggilan video singkat. Waktu yang cocok untuk saya: ",hello_e:"Sapa saya",hello_h:"Satu menit bersama saya",hello_p:"Tekan putar untuk mendengar saya memperkenalkan diri dengan kata-kata saya sendiri.",wa_text:"Halo Larissa, saya melihat lamaran magang Anda untuk 1–14 Februari 2027.",mail_sub:"Magang 1–14 Februari 2027",
     greets:[["Grüezi","Bahasa Jerman Swiss"],["Halo","Bahasa Indonesia"],["Hello","Bahasa Inggris"],["Bonjour","Bahasa Prancis"]],
     steps:[
       {w:"08/2020",t:"Pengasuh anak",d:"Awal saya bekerja dengan anak-anak."},
@@ -808,6 +822,8 @@ footer ul{padding-left:18px;margin:8px 0 0}
     else send("lang",{x:t.getAttribute("data-lang")});
   });
   document.querySelectorAll("details").forEach(function(d,i){ d.addEventListener("toggle",function(){ if(d.open) send("faq",{x:"q"+(i+1)}); }); });
+  var hv=document.getElementById("helloVid");
+  if(hv){ hv.addEventListener("play",function(){ if(!seen.hvp){ seen.hvp=1; send("video",{x:"hello"}); } }); hv.addEventListener("ended",function(){ send("video",{x:"hello_end"}); }); }
   vids.forEach(function(v,i){
     v.addEventListener("play",function(){ if(!seen["v"+i]){ seen["v"+i]=1; send("video",{x:i===0?"hero":"clip"+i}); } });
     v.addEventListener("volumechange",function(){ if(!v.muted && !seen["s"+i]){ seen["s"+i]=1; send("sound",{x:i===0?"hero":"clip"+i}); } });
