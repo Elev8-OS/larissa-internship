@@ -193,6 +193,12 @@ footer ul{padding-left:18px;margin:8px 0 0}
 .sharebtn{background:transparent;border:2px solid var(--paper);color:var(--paper);font:700 16px var(--body);padding:15px 24px;border-radius:999px;cursor:pointer}
 .sharebtn:hover{transform:translateY(-2px)}
 .sharebtn.dk{border-color:var(--ink);color:var(--ink);padding:12px 20px;font-size:15px;margin-top:16px}
+/* personal note + privacy */
+.forus{padding:34px 0 0}.forus[hidden]{display:none}
+.fbox{background:var(--white);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:18px;padding:24px 26px}
+.fbox h2{font-size:clamp(24px,4vw,36px);margin:4px 0 10px}
+.fbox p{font-size:19px;margin:0;white-space:pre-line}
+.priv{margin-top:10px;font-size:13px;opacity:.8}
 /* downloads */
 .dl{margin-top:34px;padding-top:26px;border-top:1px solid rgba(197,218,187,.35)}
 .dl h3{font-family:var(--display);font-size:22px;margin:0 0 6px;color:var(--paper)}
@@ -267,6 +273,14 @@ footer ul{padding-left:18px;margin:8px 0 0}
     <div class="stat"><b>0</b><span data-i18n="s4"></span></div>
   </div>
 </div>
+
+<section class="forus" id="forus" hidden>
+  <div class="wrap"><div class="fbox">
+    <div class="eyebrow" id="forusE"></div>
+    <h2 id="forusH"></h2>
+    <p id="forusP"></p>
+  </div></div>
+</section>
 
 <section id="why">
   <div class="wrap">
@@ -413,6 +427,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <footer>
   <div class="wrap">
     <div data-i18n="ft_line"></div>
+    <div class="priv" data-i18n="priv"></div>
     <div style="margin-top:12px"><b data-i18n="ft_src"></b></div>
     <ul>
       <li><a href="https://www.phsg.ch/sites/default/files/download/2026/Aufnahmereglement.pdf">PHSG Aufnahmereglement</a></li>
@@ -431,6 +446,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
   <a class="btn" data-mail href="mailto:larissa@iwyss.ch" data-i18n="cta2short"></a>
 </div>
 
+<script>try{window.__S=__SDATA__;}catch(e){}</script>
 <script>
 (function(){
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -442,7 +458,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Swiss teacher in training. Indonesian roots. Ready to lead your class.",
     heroLede:"Two weeks, full time, no cost to your school. Four school internships behind me and three languages in my pocket.",
     cta1:"Message me on WhatsApp",cta2:"Send an email",cta1short:"WhatsApp",cta2short:"Email",
-    fab:"Chat on WhatsApp",share_btn:"Send to a colleague",for_label:"Prepared for {s}",share_text:"Have you seen this? A Swiss teacher in training with native Bahasa and German, English C1, offering a two-week internship in Bali (1–14 Feb 2027) at no cost to the school. She would be perfect for our school:",ai_eye:"Full transparency",ai_h:"Yes, I built this page with AI, and I am proud of it.",ai_p1:"The experiences on this page are mine. I asked an AI assistant to help with structure, design and wording, and it saved me hours.",ai_p2:"These tools will shape how teachers work and how the next generation learns. I do not want to look away. I want to understand them, use them wisely and one day teach children to use them critically, creatively and responsibly. I plan to be at the front of that, not behind it.",dl_h:"Prefer the classic route?",dl_p:"Formal CV and cover letter, ready to print, file or forward to your admin team.",dl_cv:"CV (PDF)",dl_le:"Cover letter (PDF)",dl_more:"Other languages:",dl_edit:"Editable Word version of the letter:",vtag:"Teaching English in Bali",sound_on:"Sound on",sound_off:"Sound off",
+    fab:"Chat on WhatsApp",share_btn:"Send to a colleague",for_label:"Prepared for {s}",share_text:"Have you seen this? A Swiss teacher in training with native Bahasa and German, English C1, offering a two-week internship in Bali (1–14 Feb 2027) at no cost to the school. She would be perfect for our school:",ai_eye:"Full transparency",ai_h:"Yes, I built this page with AI, and I am proud of it.",ai_p1:"The experiences on this page are mine. I asked an AI assistant to help with structure, design and wording, and it saved me hours.",ai_p2:"These tools will shape how teachers work and how the next generation learns. I do not want to look away. I want to understand them, use them wisely and one day teach children to use them critically, creatively and responsibly. I plan to be at the front of that, not behind it.",dl_h:"Prefer the classic route?",dl_p:"Formal CV and cover letter, ready to print, file or forward to your admin team.",dl_cv:"CV (PDF)",dl_le:"Cover letter (PDF)",dl_more:"Other languages:",dl_edit:"Editable Word version of the letter:",for_e:"Written for you",for_h:"Why {s}?",priv:"Anonymous visit statistics only: no cookies, no personal data.",vtag:"Teaching English in Bali",sound_on:"Sound on",sound_off:"Sound off",
     s1:"years working with children",s2:"teaching internships in Swiss schools",s3:"languages",s4:"cost to your school",
     why_eye:"Why say yes",why_h:"A trainee who takes responsibility from day one.",
     c1h:"She leads",c1p:"Four teaching internships and regular substitute teaching in Swiss schools. I take over a class and run it.",
@@ -501,7 +517,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Angehende Lehrerin aus der Schweiz. Indonesische Wurzeln. Bereit, Ihre Klasse zu führen.",
     heroLede:"Zwei Wochen, Vollzeit, ohne Kosten für Ihre Schule. Vier Schulpraktika im Rücken und drei Sprachen im Gepäck.",
     cta1:"Schreib mir auf WhatsApp",cta2:"E-Mail senden",cta1short:"WhatsApp",cta2short:"E-Mail",
-    fab:"Per WhatsApp schreiben",share_btn:"An eine Kollegin oder einen Kollegen senden",for_label:"Vorbereitet für {s}",share_text:"Hast du das gesehen? Angehende Schweizer Lehrerin mit Bahasa und Deutsch als Muttersprachen und Englisch C1, bietet ein zweiwöchiges Praktikum in Bali an (1.–14. Feb. 2027), ohne Kosten für die Schule. Sie wäre perfekt für unsere Schule:",ai_eye:"Volle Transparenz",ai_h:"Ja, ich habe diese Seite mit KI gebaut, und ich stehe dazu.",ai_p1:"Die Erfahrungen auf dieser Seite sind meine eigenen. Bei Aufbau, Gestaltung und Formulierung habe ich einen KI-Assistenten um Hilfe gebeten. Das hat mir viele Stunden gespart.",ai_p2:"Diese Werkzeuge werden verändern, wie Lehrpersonen arbeiten und wie die nächste Generation lernt. Wegschauen ist für mich keine Option. Ich will sie verstehen, klug einsetzen und Kindern später beibringen, sie kritisch, kreativ und verantwortungsvoll zu nutzen. Ich will dabei vorne mit dabei sein und nicht hinterherlaufen.",dl_h:"Lieber den klassischen Weg?",dl_p:"Lebenslauf und Motivationsschreiben, druckfertig für Ablage, Personalabteilung oder Schulleitung.",dl_cv:"Lebenslauf (PDF)",dl_le:"Motivationsschreiben (PDF)",dl_more:"Andere Sprachen:",dl_edit:"Bearbeitbare Word-Version des Schreibens:",vtag:"Englischunterricht in Bali",sound_on:"Ton an",sound_off:"Ton aus",
+    fab:"Per WhatsApp schreiben",share_btn:"An eine Kollegin oder einen Kollegen senden",for_label:"Vorbereitet für {s}",share_text:"Hast du das gesehen? Angehende Schweizer Lehrerin mit Bahasa und Deutsch als Muttersprachen und Englisch C1, bietet ein zweiwöchiges Praktikum in Bali an (1.–14. Feb. 2027), ohne Kosten für die Schule. Sie wäre perfekt für unsere Schule:",ai_eye:"Volle Transparenz",ai_h:"Ja, ich habe diese Seite mit KI gebaut, und ich stehe dazu.",ai_p1:"Die Erfahrungen auf dieser Seite sind meine eigenen. Bei Aufbau, Gestaltung und Formulierung habe ich einen KI-Assistenten um Hilfe gebeten. Das hat mir viele Stunden gespart.",ai_p2:"Diese Werkzeuge werden verändern, wie Lehrpersonen arbeiten und wie die nächste Generation lernt. Wegschauen ist für mich keine Option. Ich will sie verstehen, klug einsetzen und Kindern später beibringen, sie kritisch, kreativ und verantwortungsvoll zu nutzen. Ich will dabei vorne mit dabei sein und nicht hinterherlaufen.",dl_h:"Lieber den klassischen Weg?",dl_p:"Lebenslauf und Motivationsschreiben, druckfertig für Ablage, Personalabteilung oder Schulleitung.",dl_cv:"Lebenslauf (PDF)",dl_le:"Motivationsschreiben (PDF)",dl_more:"Andere Sprachen:",dl_edit:"Bearbeitbare Word-Version des Schreibens:",for_e:"Für Sie geschrieben",for_h:"Warum {s}?",priv:"Nur anonyme Besuchsstatistik: keine Cookies, keine persönlichen Daten.",vtag:"Englischunterricht in Bali",sound_on:"Ton an",sound_off:"Ton aus",
     s1:"Jahre Arbeit mit Kindern",s2:"Unterrichtspraktika an Schweizer Schulen",s3:"Sprachen",s4:"Kosten für Ihre Schule",
     why_eye:"Warum Ja sagen",why_h:"Eine Praktikantin, die vom ersten Tag an Verantwortung übernimmt.",
     c1h:"Sie führt",c1p:"Vier Unterrichtspraktika und regelmässige Stellvertretungen an Schweizer Schulen. Ich übernehme eine Klasse und leite sie.",
@@ -560,7 +576,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Calon guru dari Swiss. Berakar Indonesia. Siap memimpin kelas Anda.",
     heroLede:"Dua minggu, penuh waktu, tanpa biaya untuk sekolah Anda. Empat magang di sekolah dan tiga bahasa di tangan saya.",
     cta1:"Kirim WhatsApp",cta2:"Kirim surel",cta1short:"WhatsApp",cta2short:"Surel",
-    fab:"Chat lewat WhatsApp",share_btn:"Kirim ke rekan guru",for_label:"Disiapkan untuk {s}",share_text:"Sudah lihat ini? Calon guru dari Swiss dengan bahasa ibu Indonesia dan Jerman serta Inggris C1, menawarkan magang dua minggu di Bali (1–14 Feb 2027) tanpa biaya untuk sekolah. Dia cocok sekali untuk sekolah kita:",ai_eye:"Terbuka sepenuhnya",ai_h:"Ya, saya membuat halaman ini dengan bantuan AI, dan saya bangga akan hal itu.",ai_p1:"Pengalaman di halaman ini adalah pengalaman saya sendiri. Untuk struktur, desain, dan susunan kalimat, saya meminta bantuan asisten AI, dan itu menghemat banyak jam.",ai_p2:"Teknologi ini akan mengubah cara guru bekerja dan cara generasi berikutnya belajar. Saya tidak mau menutup mata. Saya ingin memahaminya, memakainya dengan bijak, dan kelak mengajari anak-anak memakainya secara kritis, kreatif, dan bertanggung jawab. Saya ingin berada di barisan depan, bukan tertinggal.",dl_h:"Lebih suka cara formal?",dl_p:"Daftar riwayat hidup dan surat lamaran, siap dicetak, diarsipkan, atau diteruskan ke bagian administrasi.",dl_cv:"Riwayat hidup (PDF)",dl_le:"Surat lamaran (PDF)",dl_more:"Bahasa lain:",dl_edit:"Versi Word surat yang dapat diedit:",vtag:"Mengajar Bahasa Inggris di Bali",sound_on:"Suara nyala",sound_off:"Suara mati",
+    fab:"Chat lewat WhatsApp",share_btn:"Kirim ke rekan guru",for_label:"Disiapkan untuk {s}",share_text:"Sudah lihat ini? Calon guru dari Swiss dengan bahasa ibu Indonesia dan Jerman serta Inggris C1, menawarkan magang dua minggu di Bali (1–14 Feb 2027) tanpa biaya untuk sekolah. Dia cocok sekali untuk sekolah kita:",ai_eye:"Terbuka sepenuhnya",ai_h:"Ya, saya membuat halaman ini dengan bantuan AI, dan saya bangga akan hal itu.",ai_p1:"Pengalaman di halaman ini adalah pengalaman saya sendiri. Untuk struktur, desain, dan susunan kalimat, saya meminta bantuan asisten AI, dan itu menghemat banyak jam.",ai_p2:"Teknologi ini akan mengubah cara guru bekerja dan cara generasi berikutnya belajar. Saya tidak mau menutup mata. Saya ingin memahaminya, memakainya dengan bijak, dan kelak mengajari anak-anak memakainya secara kritis, kreatif, dan bertanggung jawab. Saya ingin berada di barisan depan, bukan tertinggal.",dl_h:"Lebih suka cara formal?",dl_p:"Daftar riwayat hidup dan surat lamaran, siap dicetak, diarsipkan, atau diteruskan ke bagian administrasi.",dl_cv:"Riwayat hidup (PDF)",dl_le:"Surat lamaran (PDF)",dl_more:"Bahasa lain:",dl_edit:"Versi Word surat yang dapat diedit:",for_e:"Ditulis untuk Anda",for_h:"Mengapa {s}?",priv:"Hanya statistik kunjungan anonim: tanpa cookie, tanpa data pribadi.",vtag:"Mengajar Bahasa Inggris di Bali",sound_on:"Suara nyala",sound_off:"Suara mati",
     s1:"tahun bekerja dengan anak-anak",s2:"magang mengajar di sekolah Swiss",s3:"bahasa",s4:"biaya untuk sekolah Anda",
     why_eye:"Alasan menerima",why_h:"Peserta magang yang siap bertanggung jawab sejak hari pertama.",
     c1h:"Dia memimpin",c1p:"Empat magang mengajar dan tugas rutin sebagai guru pengganti di sekolah Swiss. Saya mengambil alih kelas dan menjalankannya.",
@@ -654,23 +670,30 @@ footer ul{padding-left:18px;margin:8px 0 0}
   var heroVid=document.getElementById("heroVid"), heroSound=document.getElementById("heroSound");
   function soundLabel(){ heroSound.textContent = heroVid.muted ? D().sound_on : D().sound_off; }
 
-  var school="";
-  try{ school=(new URLSearchParams(location.search).get("school")||"").replace(/[<>]/g,"").trim().slice(0,60); }catch(e){}
+  var S=window.__S||null, school=(S&&S.n)||"";
+  if(!school){ try{ school=(new URLSearchParams(location.search).get("school")||"").replace(/[<>]/g,"").trim().slice(0,60); }catch(e){} }
+  function rnd(n){ var a="abcdefghijklmnopqrstuvwxyz0123456789",o="",b=new Uint8Array(n); try{ crypto.getRandomValues(b); }catch(e){ for(var i=0;i<n;i++)b[i]=Math.random()*256; } for(var j=0;j<n;j++)o+=a[b[j]%36]; return o; }
+  var sid="",uid="";
+  try{ sid=sessionStorage.getItem("lw-s")||""; uid=localStorage.getItem("lw-u")||""; }catch(e){}
+  if(!sid){ sid=rnd(10); try{ sessionStorage.setItem("lw-s",sid); }catch(e){} }
+  if(!uid){ uid=rnd(10); try{ localStorage.setItem("lw-u",uid); }catch(e){} }
+  var TOK=(S&&S.k)||"g";
   function renderDocs(){
-    var base="/media/docs/Larissa-Wyss_", U=lang.toUpperCase();
-    document.getElementById("dlCv").href=base+"CV_"+U+".pdf";
-    document.getElementById("dlLe").href=base+"Cover-Letter_"+U+".pdf";
+    function dl(kind,l){ return "/d/"+TOK+"/"+kind+"/"+l+"?s="+sid; }
+    document.getElementById("dlCv").href=dl("cv",lang);
+    document.getElementById("dlLe").href=dl("letter",lang);
     var names={en:"English",de:"Deutsch",id:"Indonesia"}, o="", w="";
     ["en","de","id"].forEach(function(x){
-      var X=x.toUpperCase();
-      if(x!==lang) o+='<a href="'+base+'CV_'+X+'.pdf" download>CV '+names[x]+'</a><a href="'+base+'Cover-Letter_'+X+'.pdf" download>'+names[x]+' ✉</a>';
-      w+='<a href="'+base+'Cover-Letter_'+X+'_editable.docx" download>'+x.toUpperCase()+'</a>';
+      if(x!==lang) o+='<a href="'+dl("cv",x)+'">CV '+names[x]+'</a><a href="'+dl("letter",x)+'">'+names[x]+' ✉</a>';
+      w+='<a href="'+dl("word",x)+'">'+x.toUpperCase()+'</a>';
     });
     document.getElementById("dlOther").innerHTML=o; document.getElementById("dlWord").innerHTML=w;
   }
   function renderSchool(){
     var el=document.getElementById("forSchool");
     if(school){ el.hidden=false; el.textContent=D().for_label.replace("{s}",school); document.title="Larissa Wyss for "+school; }
+    var fu=document.getElementById("forus");
+    if(S&&S.note&&S.l===lang){ fu.hidden=false; document.getElementById("forusE").textContent=D().for_e; document.getElementById("forusH").textContent=D().for_h.replace("{s}",school); document.getElementById("forusP").textContent=S.note; } else fu.hidden=true;
   }
   function apply(l){
     lang=l; document.documentElement.lang=l;
@@ -700,7 +723,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 
   document.querySelectorAll("[data-share]").forEach(function(b){
     b.addEventListener("click",function(){
-      var url=location.origin+"/?lang="+lang+(school?"&school="+encodeURIComponent(school):"");
+      var url=S&&S.k?location.origin+"/s/"+S.k+"?lang="+lang:location.origin+"/?lang="+lang+(school?"&school="+encodeURIComponent(school):"");
       var text=D().share_text;
       if(navigator.share){ navigator.share({title:"Larissa Wyss",text:text,url:url}).catch(function(){}); }
       else { window.open("https://wa.me/?text="+encodeURIComponent(text+" "+url),"_blank","noopener"); }
@@ -716,9 +739,40 @@ footer ul{padding-left:18px;margin:8px 0 0}
   var start="en";
   try{
     var q=new URLSearchParams(location.search).get("lang"), saved=localStorage.getItem("lw-lang"), nav=(navigator.language||"en").slice(0,2).toLowerCase();
-    start=T[q]?q:(T[saved]?saved:(T[nav]?nav:"en"));
+    start=T[q]?q:(S&&T[S.l]?S.l:(T[saved]?saved:(T[nav]?nav:"en")));
   }catch(e){}
   apply(start);
+
+  /* anonymous visit statistics: no cookies; skipped for the owner and when Do Not Track is on */
+  var TR=!(S&&S.admin)&&navigator.doNotTrack!=="1", act=0, mx=0, last=Date.now(), seen={};
+  function send(e,d){
+    if(!TR) return;
+    var p=JSON.stringify({s:sid,u:uid,k:(S&&S.k)||"",e:e,a:act,m:mx,d:d||{}});
+    try{ if(navigator.sendBeacon) navigator.sendBeacon("/api/t",new Blob([p],{type:"text/plain"})); else fetch("/api/t",{method:"POST",body:p,keepalive:true,headers:{"Content-Type":"text/plain"}}); }catch(x){}
+  }
+  var ref=""; try{ ref=document.referrer?new URL(document.referrer).hostname:""; }catch(e){}
+  send("open",{l:lang,mob:/Mobi|Android|iPhone/i.test(navigator.userAgent)?1:0,r:ref});
+  function onScroll(){ var h=document.documentElement.scrollHeight-window.innerHeight; if(h>0){ var pc=Math.round(window.scrollY/h*100); if(pc>mx) mx=pc; } last=Date.now(); }
+  ["scroll","touchstart","mousemove","keydown","click"].forEach(function(ev){ window.addEventListener(ev,ev==="scroll"?onScroll:function(){ last=Date.now(); },{passive:true}); });
+  var tick=0;
+  setInterval(function(){ if(!document.hidden && Date.now()-last<45000){ act++; } if(++tick%10===0 && !document.hidden) send("ping"); },1000);
+  document.addEventListener("visibilitychange",function(){ if(document.hidden) send("ping"); });
+  window.addEventListener("pagehide",function(){ send("ping"); });
+  if("IntersectionObserver" in window){
+    var so=new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && !seen[e.target.id]){ seen[e.target.id]=1; send("sec",{id:e.target.id}); } }); },{threshold:.3});
+    document.querySelectorAll("section[id]").forEach(function(el){ if(!el.hidden) so.observe(el); });
+  }
+  document.addEventListener("click",function(ev){
+    var t=ev.target.closest&&ev.target.closest("[data-wa],[data-mail],[data-share],[data-copy],[data-lang]"); if(!t) return;
+    if(t.hasAttribute("data-wa")) send("wa"); else if(t.hasAttribute("data-mail")) send("mail");
+    else if(t.hasAttribute("data-share")) send("share"); else if(t.hasAttribute("data-copy")) send("copy");
+    else send("lang",{x:t.getAttribute("data-lang")});
+  });
+  document.querySelectorAll("details").forEach(function(d,i){ d.addEventListener("toggle",function(){ if(d.open) send("faq",{x:"q"+(i+1)}); }); });
+  vids.forEach(function(v,i){
+    v.addEventListener("play",function(){ if(!seen["v"+i]){ seen["v"+i]=1; send("video",{x:i===0?"hero":"clip"+i}); } });
+    v.addEventListener("volumechange",function(){ if(!v.muted && !seen["s"+i]){ seen["s"+i]=1; send("sound",{x:i===0?"hero":"clip"+i}); } });
+  });
 })();
 </script>
 </body>

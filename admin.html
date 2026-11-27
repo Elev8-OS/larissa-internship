@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Praktikum Bali: Schulen & Statistik</title>
+<style>
+:root{--ink:#0F2219;--moss:#17503A;--paddy:#A8D06E;--paper:#F4F6EF;--sun:#F2A93B;--line:#DCE3D5;--muted:#5A6B60;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Public Sans",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",Inter,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:var(--moss);color:#fff;padding:14px 0;position:sticky;top:0;z-index:5}
+header .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header h1{font-size:20px;flex:1;min-width:180px}
+.btn{text-decoration:none;display:inline-block;border:0;border-radius:12px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--sun);color:var(--ink)}
+.btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.55);color:#fff}
+.btn.line{background:var(--white);border:1.5px solid var(--line)}
+.btn.sm{padding:7px 11px;font-size:14px;border-radius:10px}
+.btn.danger{background:#fff;border:1.5px solid #E7B4AC;color:#9A2B1D}
+main{padding:18px 0 80px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.card b{display:block;font:800 30px "Bricolage Grotesque",Inter,sans-serif;color:var(--moss);line-height:1.1}
+.card span{font-size:13px;color:var(--muted)}
+.school{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.school.h3{border-left:6px solid var(--sun)} .school.h2{border-left:6px solid var(--paddy)}
+.top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.top h3{font-size:20px}
+.sub{color:var(--muted);font-size:14px}
+.badge{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 10px;border-radius:99px;background:#E8EFE0;color:var(--moss);margin-right:6px}
+.badge.hot{background:#FDE9C6;color:#8A5200}.badge.follow{background:#FDE2DE;color:#9A2B1D}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0;font-size:14.5px}
+.stats b{font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.chip.on{background:#FDE9C6;border-color:#F0CC8B}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+select.st{width:auto;margin-left:4px;border:1.5px solid var(--line);border-radius:10px;padding:7px 8px;background:#fff}
+.det{margin-top:12px;border-top:1px dashed var(--line);padding-top:12px;font-size:14px}
+.bar{display:grid;grid-template-columns:110px 1fr 38px;gap:8px;align-items:center;margin:3px 0}
+.bar i{display:block;height:9px;border-radius:6px;background:var(--paddy)}
+.bar div{background:#EAF0E3;border-radius:6px}
+table{width:100%;border-collapse:collapse;margin-top:8px}
+td,th{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13.5px}
+th{color:var(--muted);font-weight:600}
+dialog{border:0;border-radius:20px;padding:0;max-width:560px;width:calc(100% - 24px)}
+dialog::backdrop{background:rgba(15,34,25,.55)}
+form{padding:20px}
+form h2{margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 4px;color:var(--muted)}
+input,select,textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.login{max-width:380px;margin:18vh auto;background:#fff;border:1px solid var(--line);border-radius:20px;padding:26px}
+.login h1{font-size:26px;margin-bottom:6px}
+.err{color:#9A2B1D;font-size:14px;margin-top:8px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:.2s;z-index:20}
+.toast.on{opacity:1}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.empty{background:#fff;border:2px dashed var(--line);border-radius:18px;padding:30px;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+var app=document.getElementById("app"), DATA=null, OPEN={};
+function h(tag,attrs,kids){ var e=document.createElement(tag); for(var k in (attrs||{})){ var v=attrs[k]; if(k==="class")e.className=v; else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v); } [].concat(kids==null?[]:kids).forEach(function(c){ if(c==null||c===false)return; e.appendChild(typeof c==="string"||typeof c==="number"?document.createTextNode(String(c)):c); }); return e; }
+function toast(t){ var el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(function(){el.classList.remove("on")},1800); }
+function api(method,url,body){ return fetch(url,{method:method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(function(r){ return r.json().catch(function(){return{}}).then(function(j){ if(!r.ok){ var e=new Error(j.error||("Fehler "+r.status)); e.status=r.status; throw e; } return j; }); }); }
+function copy(text,msg){ try{ navigator.clipboard.writeText(text).then(function(){toast(msg||"Kopiert")},function(){fallback()}); }catch(e){fallback()} function fallback(){ var t=h("textarea",{},[text]); document.body.appendChild(t); t.select(); try{document.execCommand("copy");toast(msg||"Kopiert");}catch(e){toast("Kopieren nicht möglich");} t.remove(); } }
+function dur(s){ s=Math.round(s||0); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)+" min"; }
+function ago(t){ if(!t) return "nie"; var d=(Date.now()-t)/1000; if(d<90) return "gerade eben"; if(d<3600) return "vor "+Math.round(d/60)+" Min"; if(d<86400) return "vor "+Math.round(d/3600)+" Std"; return "vor "+Math.round(d/86400)+" Tagen"; }
+function when(t){ var d=new Date(t); return d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}); }
+var EV={wa:"WhatsApp",mail:"E-Mail",cv:"CV geladen",letter:"Brief geladen",dl_other:"Word geladen",share:"Weitergeleitet",copy:"E-Mail kopiert",lang:"Sprache",faq:"FAQ",sound:"Ton an",video:"Video"};
+var HOT={wa:1,mail:1,cv:1,letter:1,dl_other:1,share:1};
+var SEC={forus:"Persönlicher Absatz",why:"Warum ich",bali:"Bali-Clips",path:"Mein Weg",swiss:"Ausbildung CH",languages:"Sprachen",plan:"Zwei Wochen",faq:"FAQ",ai:"KI-Hinweis",contact:"Kontakt"};
+var STATUS={draft:"Entwurf",sent:"Gesendet",replied:"Antwort erhalten",yes:"Zusage",no:"Absage"};
+var HEAT=["Noch nicht geöffnet","Geöffnet","Gelesen","Hat reagiert"];
+var LN={en:"Englisch",de:"Deutsch",id:"Indonesisch"};
+
+/* ---- message templates ---- */
+function salute(s){ var n=s.contactName, l=s.lang, sal=s.salutation;
+  if(l==="de") return n&&sal==="ms"?"Sehr geehrte Frau "+n+",":n&&sal==="mr"?"Sehr geehrter Herr "+n+",":n?"Guten Tag "+n+",":"Sehr geehrte Schulleitung, sehr geehrtes Lehrerteam,";
+  if(l==="id") return n&&sal==="ms"?"Yth. Ibu "+n+",":n&&sal==="mr"?"Yth. Bapak "+n+",":n?"Yth. "+n+",":"Yth. Kepala Sekolah dan Dewan Guru,";
+  return n&&sal==="ms"?"Dear Ms "+n+",":n&&sal==="mr"?"Dear Mr "+n+",":n?"Dear "+n+",":"Dear Principal and Teaching Team,"; }
+function link(s){ return DATA.origin+"/s/"+s.token; }
+function emailText(s){ var l=s.lang, u=link(s), sal=salute(s), T={
+ en:["Internship request: Larissa Wyss (Swiss teacher in training), 1–14 Feb 2027",sal+"\n\nMy name is Larissa Wyss, a Swiss teacher in training with Indonesian roots (native Bahasa Indonesia and German, English C1). I would like to do a two-week teaching internship at "+s.name+" from 1 to 14 February 2027, at no cost to your school.\n\nI prepared a short page about me, with videos from my English teaching in Bali:\n"+u+"\n\nMy cover letter and CV are attached. I would be glad to introduce myself in a video call.\n\nKind regards,\nLarissa Wyss\n+41 76 598 55 41"],
+ de:["Praktikumsanfrage: Larissa Wyss (angehende Lehrerin), 1.–14. Feb. 2027",sal+"\n\nMein Name ist Larissa Wyss, ich bin angehende Lehrerin aus der Schweiz mit indonesischen Wurzeln (Muttersprachen Bahasa Indonesia und Deutsch, Englisch C1). Ich möchte vom 1. bis 14. Februar 2027 ein zweiwöchiges Praktikum bei "+s.name+" machen, ohne Kosten für Ihre Schule.\n\nIch habe eine kurze Seite über mich vorbereitet, mit Videos von meinem Englischunterricht in Bali:\n"+u+"\n\nMotivationsschreiben und Lebenslauf liegen bei. Gerne stelle ich mich in einem Videogespräch vor.\n\nFreundliche Grüsse\nLarissa Wyss\n+41 76 598 55 41"],
+ id:["Permohonan magang: Larissa Wyss (calon guru), 1–14 Feb 2027",sal+"\n\nPerkenalkan, nama saya Larissa Wyss, calon guru dari Swiss dengan akar Indonesia (bahasa ibu: bahasa Indonesia dan Jerman, bahasa Inggris C1). Dengan hormat, saya memohon kesempatan magang mengajar selama dua minggu di "+s.name+" pada 1–14 Februari 2027, tanpa biaya bagi sekolah.\n\nSaya menyiapkan halaman singkat tentang diri saya, dengan video saat saya mengajar bahasa Inggris di Bali:\n"+u+"\n\nSurat lamaran dan daftar riwayat hidup terlampir. Saya bersedia memperkenalkan diri melalui panggilan video.\n\nHormat saya,\nLarissa Wyss\n+41 76 598 55 41"]}; return T[l]||T.en; }
+function waText(s){ var u=link(s); return {en:"Hello! I'm Larissa, a Swiss teacher in training (native Bahasa & German, English C1). I'd love to do a 2-week internship at "+s.name+", 1–14 Feb 2027, free for your school. Short intro with videos: "+u,
+ de:"Hallo! Ich bin Larissa, angehende Lehrerin aus der Schweiz (Muttersprachen Bahasa & Deutsch, Englisch C1). Ich würde gern vom 1.–14. Feb. 2027 ein Praktikum bei "+s.name+" machen, kostenlos für Ihre Schule. Kurze Vorstellung mit Videos: "+u,
+ id:"Halo! Saya Larissa, calon guru dari Swiss (bahasa ibu: Indonesia & Jerman, Inggris C1). Saya ingin magang dua minggu di "+s.name+" pada 1–14 Feb 2027, tanpa biaya bagi sekolah. Perkenalan singkat dengan video: "+u}[s.lang]; }
+
+/* ---- views ---- */
+function login(err){
+  var pw=h("input",{type:"password",placeholder:"Passwort",autocomplete:"current-password",autofocus:true}), e=h("div",{class:"err"},[err||""]);
+  function go(){ api("POST","/api/login",{password:pw.value}).then(load).catch(function(x){ e.textContent=x.message; }); }
+  pw.addEventListener("keydown",function(ev){ if(ev.key==="Enter") go(); });
+  app.replaceChildren(h("div",{class:"login"},[h("h1",{},["Praktikum Bali"]),h("div",{class:"sub"},["Schulen & Statistik"]),h("div",{style:"height:14px"}),pw,e,h("div",{style:"height:6px"}),h("button",{class:"btn",onclick:go},["Anmelden"])]));
+}
+function load(){ return api("GET","/api/schools").then(function(d){ DATA=d; render(); }).catch(function(e){ if(e.status===401) login(); else app.replaceChildren(h("div",{class:"wrap"},["Fehler: "+e.message])); }); }
+function heat(s){ return s.stats?s.stats.heat:0; }
+function render(){
+  var list=DATA.schools.slice().sort(function(a,b){ return (heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); });
+  var opened=0,wa=0,follow=0,visits=0;
+  list.forEach(function(s){ var t=s.stats; if(t&&t.visits){opened++; visits+=t.visits;} if(t) wa+=(t.c.wa||0)+(t.c.mail||0); if(s.status==="sent"&&t&&t.visits) follow++; });
+  var g=DATA.general;
+  var head=h("header",{},[h("div",{class:"wrap"},[h("h1",{},["Praktikum Bali · Schulen"]),
+    h("button",{class:"btn",onclick:function(){ edit(null); }},["+ Schule"]),
+    h("a",{class:"btn ghost",href:"/api/export"},["Backup"]),
+    h("button",{class:"btn ghost",onclick:function(){ api("POST","/api/logout",{}).then(function(){ login(); }); }},["Abmelden"])])]);
+  var cards=h("div",{class:"cards"},[
+    card(list.length,"Schulen erfasst"),card(opened,"Link geöffnet"),card(visits,"Öffnungen gesamt"),card(wa,"Klicks auf WhatsApp/E-Mail"),card(follow,"Gesendet & gelesen, bald nachfassen"),
+    card(g?g.visits:0,"Aufrufe der allgemeinen Seite")]);
+  var body=list.length?list.map(schoolCard):[h("div",{class:"empty"},["Noch keine Schule erfasst. Mit «+ Schule» oben legst du die erste an und bekommst sofort einen eigenen Link."])];
+  app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[cards].concat(body))]));
+}
+function card(n,l){ return h("div",{class:"card"},[h("b",{},[String(n)]),h("span",{},[l])]); }
+function schoolCard(s){
+  var t=s.stats, hv=heat(s), c=(t&&t.c)||{};
+  var chips=Object.keys(EV).filter(function(k){ return c[k]; }).map(function(k){ return h("span",{class:"chip"+(HOT[k]?" on":"")},[EV[k]+" ×"+c[k]]); });
+  var follow=s.status==="sent"&&t&&t.visits;
+  var el=h("div",{class:"school h"+hv},[
+    h("div",{class:"top"},[h("div",{},[h("h3",{},[s.name]),h("div",{class:"sub"},[[s.contactName,s.contactEmail].filter(Boolean).join(" · ")||"Keine Kontaktperson erfasst",", Sprache: "+LN[s.lang]].join(""))]),
+      h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow?h("span",{class:"badge follow"},["Nachfassen"]):null,
+        h("select",{class:"st",onchange:function(ev){ api("PUT","/api/schools/"+s.id,{status:ev.target.value}).then(load); }},Object.keys(STATUS).map(function(k){ return h("option",{value:k,selected:k===s.status},[STATUS[k]]); }))])]),
+    t&&t.visits?h("div",{class:"stats"},[
+      h("span",{},[h("b",{},[String(t.visits)])," Öffnungen (",h("b",{},[String(t.uniq)])," Geräte)"]),
+      h("span",{},["Ø Zeit ",h("b",{},[dur(t.avgActive)])]),h("span",{},["Ø Scroll ",h("b",{},[t.avgScroll+"%"])]),h("span",{},["zuletzt ",h("b",{},[ago(t.last)])]),
+      t.uniq>1?h("span",{class:"badge hot"},["Wurde wohl weitergeleitet"]):null]):h("div",{class:"stats sub"},["Noch nicht geöffnet. Link: "+link(s)]),
+    chips.length?h("div",{class:"chips"},chips):null,
+    s.note?h("div",{class:"sub"},["Persönlicher Absatz: "+(s.note.length>110?s.note.slice(0,110)+"…":s.note)]):null,
+    s.internal?h("div",{class:"sub"},["Notiz: "+s.internal]):null,
+    h("div",{class:"row"},[
+      h("button",{class:"btn sm",onclick:function(){ copy(link(s),"Link kopiert"); }},["Link kopieren"]),
+      h("button",{class:"btn sm line",onclick:function(){ copy(waText(s),"WhatsApp-Text kopiert"); }},["WhatsApp-Text"]),
+      h("button",{class:"btn sm line",onclick:function(){ var m=emailText(s); copy(m[0]+"\n\n"+m[1],"E-Mail-Text kopiert"); }},["E-Mail-Text"]),
+      h("a",{class:"btn sm line",href:"/d/"+s.token+"/letter/"+s.lang,download:true},["Brief PDF"]),
+      h("a",{class:"btn sm line",href:"/s/"+s.token,target:"_blank",rel:"noopener"},["Seite ansehen"]),
+      h("button",{class:"btn sm line",onclick:function(){ OPEN[s.id]=!OPEN[s.id]; render(); }},[OPEN[s.id]?"Details zu":"Statistik"]),
+      h("button",{class:"btn sm line",onclick:function(){ edit(s); }},["Bearbeiten"])]),
+    OPEN[s.id]?details(s):null]);
+  return el;
+}
+function details(s){
+  var t=s.stats, box=h("div",{class:"det"});
+  if(!t||!t.visits){ box.appendChild(h("div",{class:"sub"},["Noch keine Besuche."])); return box; }
+  box.appendChild(h("b",{},["Welche Abschnitte wurden erreicht?"]));
+  Object.keys(SEC).forEach(function(k){ var n=t.sec[k]||0, p=Math.round(n/t.visits*100); box.appendChild(h("div",{class:"bar"},[h("span",{},[SEC[k]]),h("div",{},[h("i",{style:"width:"+p+"%"})]),h("span",{},[p+"%"])])); });
+  box.appendChild(h("div",{style:"height:10px"}));
+  box.appendChild(h("b",{},["Letzte Besuche"]));
+  var rows=t.sessions.slice(0,12).map(function(x){ var acts=(x.ev||[]).filter(function(e){ return e[1]!=="sec"; }).map(function(e){ return EV[e[1]]||e[1]; });
+    return h("tr",{},[h("td",{},[when(x.t0)]),h("td",{},[dur(x.a)]),h("td",{},[x.m+"%"]),h("td",{},[(x.mob?"Handy":"Computer")+(x.lang?" · "+x.lang.toUpperCase():"")]),h("td",{},[acts.join(", ")||"–"])]); });
+  box.appendChild(h("table",{},[h("tr",{},["Zeit","Dauer","Scroll","Gerät","Aktionen"].map(function(x){ return h("th",{},[x]); }))].concat(rows)));
+  box.appendChild(h("div",{class:"hint"},["Dauer = aktive Zeit auf der Seite. Deine eigenen Besuche (angemeldet) zählen nicht. Besucher mit «Do Not Track» werden nicht erfasst."]));
+  return box;
+}
+function edit(s){
+  var isNew=!s; s=s||{name:"",address:"",contactName:"",contactEmail:"",salutation:"team",lang:"en",note:"",internal:"",status:"draft"};
+  var f={}; function field(label,key,el,hint){ f[key]=el; return [h("label",{},[label]),el,hint?h("div",{class:"hint"},[hint]):null]; }
+  function inp(key,type){ return h("input",{type:type||"text",value:s[key]||"",maxlength:key==="name"?90:120}); }
+  function sel(key,opts){ return h("select",{},Object.keys(opts).map(function(k){ return h("option",{value:k,selected:k===s[key]},[opts[k]]); })); }
+  var dlg=h("dialog",{});
+  var form=h("form",{method:"dialog"},[h("h2",{},[isNew?"Neue Schule":"Schule bearbeiten"])]
+    .concat(field("Name der Schule *","name",inp("name")))
+    .concat(field("Adresse (erscheint im Brief)","address",h("textarea",{style:"min-height:64px"},[s.address||""]),"Eine Zeile pro Adresszeile, z. B. Strasse, PLZ Ort, Bali, Indonesia"))
+    .concat([h("div",{class:"two"},[h("div",{},field("Kontaktperson","contactName",inp("contactName"))),h("div",{},field("Anrede","salutation",sel("salutation",{team:"Team / unbekannt",ms:"Frau / Ibu / Ms",mr:"Herr / Bapak / Mr"})))])])
+    .concat(field("E-Mail der Schule","contactEmail",inp("contactEmail","email")))
+    .concat(field("Sprache der Seite und des Briefs","lang",sel("lang",LN)))
+    .concat(field("Persönlicher Absatz (erscheint auf der Seite und im Brief)","note",h("textarea",{},[s.note||""]),"In der oben gewählten Sprache schreiben. Zum Beispiel, was dich genau an dieser Schule begeistert."))
+    .concat(field("Status","status",sel("status",STATUS)))
+    .concat(field("Interne Notiz (nur für dich)","internal",h("textarea",{style:"min-height:60px"},[s.internal||""])))
+    .concat([h("div",{class:"err",id:"ferr"}),h("div",{class:"row"},[
+      h("button",{class:"btn",type:"button",onclick:function(){
+        var b={}; Object.keys(f).forEach(function(k){ b[k]=f[k].value; });
+        (isNew?api("POST","/api/schools",b):api("PUT","/api/schools/"+s.id,b)).then(function(r){ dlg.close(); dlg.remove(); if(isNew) OPEN[r.id]=false; return load().then(function(){ if(isNew) copy(link(r),"Gespeichert, Link kopiert"); else toast("Gespeichert"); }); }).catch(function(e){ document.getElementById("ferr").textContent=e.message; });
+      }},["Speichern"]),
+      h("button",{class:"btn line",type:"button",onclick:function(){ dlg.close(); dlg.remove(); }},["Abbrechen"]),
+      isNew?null:h("button",{class:"btn danger",type:"button",onclick:function(){ if(confirm("«"+s.name+"» samt Statistik löschen?")) api("DELETE","/api/schools/"+s.id,{}).then(function(){ dlg.close(); dlg.remove(); load(); }); }},["Löschen"])])]));
+  dlg.appendChild(form); document.body.appendChild(dlg); dlg.showModal();
+}
+load();
+})();
+</script>
+</body>
+</html>

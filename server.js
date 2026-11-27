@@ -1,81 +1,211 @@
-// Minimal static server, no dependencies. Serves index.html and /media with Range support (needed for video on Safari).
+// Larissa internship site: static pages, per-school links (/s/<token>), tracking, admin API and personalised letter PDFs.
+// Dependencies: pdfkit only. Persistent data lives in DATA_DIR (mount a Railway volume there).
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
+const store = require("./lib/store");
+const { buildLetter } = require("./lib/letter");
 
 const PORT = process.env.PORT || 3000;
 const ROOT = __dirname;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
+const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
 const TYPES = {
-  ".html": "text/html; charset=utf-8",
-  ".mp4": "video/mp4",
-  ".jpg": "image/jpeg",
-  ".png": "image/png",
-  ".svg": "image/svg+xml",
-  ".ico": "image/x-icon",
-  ".pdf": "application/pdf",
+  ".html": "text/html; charset=utf-8", ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png",
+  ".svg": "image/svg+xml", ".ico": "image/x-icon", ".pdf": "application/pdf",
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
+const LANGS = ["en", "de", "id"];
+const COOKIE = "lw_admin";
 
-http
-  .createServer((req, res) => {
-    const url = decodeURIComponent((req.url || "/").split("?")[0]);
-    if (url === "/health") {
-      res.writeHead(200, { "Content-Type": "text/plain" });
-      return res.end("ok");
+// ---------- helpers ----------
+const sha = (s) => crypto.createHash("sha256").update(String(s)).digest();
+const sign = (v) => crypto.createHmac("sha256", SECRET).update(v).digest("hex");
+function parseCookies(req) {
+  const o = {};
+  String(req.headers.cookie || "").split(";").forEach((p) => { const i = p.indexOf("="); if (i > 0) o[p.slice(0, i).trim()] = p.slice(i + 1).trim(); });
+  return o;
+}
+function isAdmin(req) {
+  const c = parseCookies(req)[COOKIE];
+  if (!c) return false;
+  const [exp, sig] = c.split(".");
+  if (!exp || !sig || Number(exp) < Date.now()) return false;
+  const good = sign("a." + exp);
+  return sig.length === good.length && crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good));
+}
+const isHttps = (req) => (req.headers["x-forwarded-proto"] || "").split(",")[0] === "https";
+const origin = (req) => (req.headers["x-forwarded-proto"] || "http").split(",")[0] + "://" + (req.headers["x-forwarded-host"] || req.headers.host || "localhost");
+function json(res, code, obj, extra) {
+  res.writeHead(code, Object.assign({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" }, extra || {}));
+  res.end(JSON.stringify(obj));
+}
+function readBody(req, max) {
+  return new Promise((resolve, reject) => {
+    let n = 0; const chunks = [];
+    req.on("data", (c) => { n += c.length; if (n > max) { reject(new Error("too large")); req.destroy(); } else chunks.push(c); });
+    req.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    req.on("error", reject);
+  });
+}
+const hits = new Map();
+function limited(key, max, windowMs) {
+  const now = Date.now();
+  let h = hits.get(key);
+  if (!h || now - h.t > windowMs) h = { t: now, n: 0 };
+  h.n++; hits.set(key, h);
+  if (hits.size > 5000) for (const [k, v] of hits) if (now - v.t > windowMs) hits.delete(k);
+  return h.n > max;
+}
+const ip = (req) => (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const safeJson = (o) => JSON.stringify(o).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026").replace(/\u2028/g, "\\u2028").replace(/\u2029/g, "\\u2029");
+const asciiName = (s) => String(s).normalize("NFKD").replace(/[^\x20-\x7e]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "School";
+
+// ---------- pages ----------
+let indexCache = { m: 0, html: "" };
+function indexHtml() {
+  const f = path.join(ROOT, "index.html");
+  const m = fs.statSync(f).mtimeMs;
+  if (m !== indexCache.m) indexCache = { m, html: fs.readFileSync(f, "utf8") };
+  return indexCache.html;
+}
+const OG = {
+  en: (n) => ["Larissa Wyss for " + n, "Swiss teacher in training. Indonesian roots. Two-week internship in Bali, 1–14 February 2027. Prepared for " + n + "."],
+  de: (n) => ["Larissa Wyss für " + n, "Angehende Schweizer Lehrerin mit indonesischen Wurzeln. Zweiwöchiges Praktikum in Bali, 1.–14. Februar 2027. Vorbereitet für " + n + "."],
+  id: (n) => ["Larissa Wyss untuk " + n, "Calon guru dari Swiss dengan akar Indonesia. Magang dua minggu di Bali, 1–14 Februari 2027. Disiapkan untuk " + n + "."],
+};
+function sendIndex(req, res, school) {
+  let html = indexHtml();
+  let sdata = null, title = "Larissa Wyss, Teacher in Training", desc = "Swiss teacher in training. Ready to lead your class in Bali, 1–14 February 2027.";
+  if (school) {
+    sdata = { k: school.token, n: school.name, l: school.lang, sal: school.salutation, c: school.contactName, note: school.note };
+    const o = (OG[school.lang] || OG.en)(school.name);
+    title = o[0]; desc = o[1];
+    html = html.replace("</head>", '<meta name="robots" content="noindex,nofollow">\n</head>');
+  }
+  if (isAdmin(req)) sdata = Object.assign(sdata || {}, { admin: 1 });
+  const base = origin(req);
+  html = html
+    .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="' + esc(title) + '">')
+    .replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="' + esc(desc) + '">')
+    .replace('<meta property="og:url" content="__ORIGIN__/">', '<meta property="og:url" content="' + esc(base + req.url.split("?")[0]) + '">')
+    .split("__ORIGIN__").join(base)
+    .replace("__SDATA__", safeJson(sdata));
+  res.writeHead(200, { "Content-Type": TYPES[".html"], "Cache-Control": "no-store", "X-Robots-Tag": school ? "noindex" : "all" });
+  res.end(html);
+}
+function sendFile(req, res, file, cacheCtl, extraHeaders) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
+    const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
+    const range = req.headers.range;
+    const base = Object.assign({ "Content-Type": type, "Accept-Ranges": "bytes", "Cache-Control": cacheCtl }, extraHeaders || {});
+    if (range) {
+      const m = /bytes=(\d*)-(\d*)/.exec(range);
+      let start = m && m[1] ? parseInt(m[1], 10) : 0;
+      let end = m && m[2] ? parseInt(m[2], 10) : st.size - 1;
+      if (isNaN(start) || isNaN(end) || start > end || start >= st.size) { res.writeHead(416, { "Content-Range": "bytes */" + st.size }); return res.end(); }
+      end = Math.min(end, st.size - 1);
+      res.writeHead(206, Object.assign(base, { "Content-Range": "bytes " + start + "-" + end + "/" + st.size, "Content-Length": end - start + 1 }));
+      return fs.createReadStream(file, { start, end }).pipe(res);
     }
-    let rel = path.posix.normalize(url === "/" ? "/index.html" : url);
-    if (rel !== "/index.html" && !rel.startsWith("/media/")) {
-      res.writeHead(404, { "Content-Type": "text/plain" });
-      return res.end("Not found");
+    res.writeHead(200, Object.assign(base, { "Content-Length": st.size }));
+    fs.createReadStream(file).pipe(res);
+  });
+}
+
+// ---------- downloads (/d/<token|g>/<cv|letter|word>/<lang>?s=<session>) ----------
+function download(req, res, parts, query) {
+  const tok = parts[0], kind = parts[1], lang = LANGS.includes(parts[2]) ? parts[2] : "en";
+  const school = tok === "g" ? null : store.getByToken(tok);
+  if (tok !== "g" && !school) { res.writeHead(404); return res.end("Not found"); }
+  const U = lang.toUpperCase();
+  const sid = query.get("s") || "";
+  if (!isAdmin(req) && sid) store.track({ s: sid, k: school ? school.token : "", e: kind === "cv" ? "cv" : kind === "letter" ? "letter" : "dl_other", d: { x: lang } });
+  const docs = path.join(ROOT, "media", "docs");
+  if (kind === "cv") return sendFile(req, res, path.join(docs, "Larissa-Wyss_CV_" + U + ".pdf"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_CV_' + U + '.pdf"' });
+  if (kind === "word") return sendFile(req, res, path.join(docs, "Larissa-Wyss_Cover-Letter_" + U + "_editable.docx"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + U + '_editable.docx"' });
+  if (kind === "letter") {
+    if (!school) return sendFile(req, res, path.join(docs, "Larissa-Wyss_Cover-Letter_" + U + ".pdf"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + U + '.pdf"' });
+    const copy = Object.assign({}, school, { note: lang === school.lang ? school.note : "" });
+    res.writeHead(200, { "Content-Type": "application/pdf", "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + asciiName(school.name) + "_" + U + '.pdf"' });
+    const doc = buildLetter(copy, lang);
+    return doc.pipe(res);
+  }
+  res.writeHead(404); res.end("Not found");
+}
+
+// ---------- API ----------
+async function api(req, res, url) {
+  const p = url.pathname, m = req.method;
+  if (p === "/api/t" && m === "POST") {
+    if (limited("t:" + ip(req), 240, 60000)) { res.writeHead(429); return res.end(); }
+    try {
+      const body = JSON.parse(await readBody(req, 4096));
+      if (!isAdmin(req)) store.track(body);
+    } catch (e) {}
+    res.writeHead(204); return res.end();
+  }
+  if (p === "/api/login" && m === "POST") {
+    if (!ADMIN_PASSWORD) return json(res, 503, { error: "Admin ist nicht eingerichtet (ADMIN_PASSWORD fehlt)." });
+    if (limited("l:" + ip(req), 8, 60000)) return json(res, 429, { error: "Zu viele Versuche. Bitte kurz warten." });
+    let b; try { b = JSON.parse(await readBody(req, 2048)); } catch (e) { return json(res, 400, { error: "Ungültig" }); }
+    if (!crypto.timingSafeEqual(sha(b.password || ""), sha(ADMIN_PASSWORD))) return json(res, 401, { error: "Passwort falsch." });
+    const exp = Date.now() + 30 * 86400e3;
+    const cookie = COOKIE + "=" + exp + "." + sign("a." + exp) + "; Path=/; HttpOnly; SameSite=Lax; Max-Age=" + 30 * 86400 + (isHttps(req) ? "; Secure" : "");
+    return json(res, 200, { ok: true }, { "Set-Cookie": cookie });
+  }
+  if (p === "/api/logout" && m === "POST") return json(res, 200, { ok: true }, { "Set-Cookie": COOKIE + "=; Path=/; HttpOnly; Max-Age=0" });
+  if (!isAdmin(req)) return json(res, 401, { error: "Nicht angemeldet" });
+  if (m !== "GET" && !/application\/json/.test(req.headers["content-type"] || "")) return json(res, 415, { error: "JSON erwartet" });
+
+  if (p === "/api/schools" && m === "GET") {
+    const st = store.stats();
+    return json(res, 200, { schools: store.listSchools().map((s) => Object.assign({}, s, { stats: st[s.token] || null })), general: st[""] || null, origin: origin(req) });
+  }
+  if (p === "/api/schools" && m === "POST") {
+    try { return json(res, 200, store.createSchool(JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
+  }
+  const mm = /^\/api\/schools\/([a-f0-9]+)$/.exec(p);
+  if (mm && m === "PUT") {
+    try { return json(res, 200, store.updateSchool(mm[1], JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
+  }
+  if (mm && m === "DELETE") return json(res, store.deleteSchool(mm[1]) ? 200 : 404, { ok: true });
+  if (p === "/api/export" && m === "GET") {
+    res.writeHead(200, { "Content-Type": "application/json", "Content-Disposition": 'attachment; filename="larissa-backup-' + new Date().toISOString().slice(0, 10) + '.json"' });
+    return res.end(JSON.stringify(store.exportAll(), null, 1));
+  }
+  return json(res, 404, { error: "Not found" });
+}
+
+// ---------- router ----------
+http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || "/", "http://x");
+    let pathname; try { pathname = decodeURIComponent(url.pathname); } catch (e) { res.writeHead(400); return res.end(); }
+    if (pathname === "/health") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("ok"); }
+    if (pathname === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain" }); return res.end("User-agent: *\nDisallow: /admin\nDisallow: /s/\nDisallow: /api/\nDisallow: /d/\n"); }
+    if (pathname.startsWith("/api/")) return api(req, res, url);
+    if (pathname === "/admin" || pathname === "/admin/") {
+      return sendFile(req, res, path.join(ROOT, "admin.html"), "no-store", { "X-Robots-Tag": "noindex" });
     }
-    const file = path.join(ROOT, path.normalize(rel));
-    if (!file.startsWith(ROOT)) {
-      res.writeHead(403);
-      return res.end();
+    if (pathname === "/") return sendIndex(req, res, null);
+    const sm = /^\/s\/([a-z0-9-]{3,40})\/?$/.exec(pathname);
+    if (sm) return sendIndex(req, res, store.getByToken(sm[1]));
+    const dm = /^\/d\/([a-z0-9-]{1,40})\/(cv|letter|word)\/(en|de|id)$/.exec(pathname);
+    if (dm) return download(req, res, [dm[1], dm[2], dm[3]], url.searchParams);
+    const rel = path.posix.normalize(pathname);
+    if (rel.startsWith("/media/")) {
+      const file = path.join(ROOT, path.normalize(rel));
+      if (!file.startsWith(path.join(ROOT, "media"))) { res.writeHead(403); return res.end(); }
+      return sendFile(req, res, file, "public, max-age=86400");
     }
-    fs.stat(file, (err, st) => {
-      if (err || !st.isFile()) {
-        res.writeHead(404, { "Content-Type": "text/plain" });
-        return res.end("Not found");
-      }
-      const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
-      const cache = rel === "/index.html" ? "public, max-age=300" : "public, max-age=86400";
-      if (rel === "/index.html") {
-        const proto = (req.headers["x-forwarded-proto"] || "http").split(",")[0];
-        const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
-        return fs.readFile(file, "utf8", (e2, html) => {
-          if (e2) { res.writeHead(500); return res.end("Server error"); }
-          const out = html.split("__ORIGIN__").join(proto + "://" + host);
-          res.writeHead(200, { "Content-Type": type, "Cache-Control": "public, max-age=300" });
-          res.end(out);
-        });
-      }
-      const range = req.headers.range;
-      if (range) {
-        const m = /bytes=(\d*)-(\d*)/.exec(range);
-        let start = m && m[1] ? parseInt(m[1], 10) : 0;
-        let end = m && m[2] ? parseInt(m[2], 10) : st.size - 1;
-        if (isNaN(start) || isNaN(end) || start > end || start >= st.size) {
-          res.writeHead(416, { "Content-Range": "bytes */" + st.size });
-          return res.end();
-        }
-        end = Math.min(end, st.size - 1);
-        res.writeHead(206, {
-          "Content-Type": type,
-          "Content-Range": "bytes " + start + "-" + end + "/" + st.size,
-          "Accept-Ranges": "bytes",
-          "Content-Length": end - start + 1,
-          "Cache-Control": cache,
-        });
-        return fs.createReadStream(file, { start, end }).pipe(res);
-      }
-      res.writeHead(200, {
-        "Content-Type": type,
-        "Content-Length": st.size,
-        "Accept-Ranges": "bytes",
-        "Cache-Control": cache,
-      });
-      fs.createReadStream(file).pipe(res);
-    });
-  })
-  .listen(PORT, "0.0.0.0", () => console.log("Listening on " + PORT));
+    res.writeHead(404, { "Content-Type": "text/plain" }); res.end("Not found");
+  } catch (e) {
+    console.error(e);
+    if (!res.headersSent) { res.writeHead(500, { "Content-Type": "text/plain" }); }
+    res.end("Server error");
+  }
+}).listen(PORT, "0.0.0.0", () => console.log("Listening on " + PORT + (ADMIN_PASSWORD ? "" : " (ADMIN_PASSWORD not set: admin disabled)")));
