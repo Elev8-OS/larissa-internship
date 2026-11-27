@@ -38,6 +38,16 @@ http
       }
       const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
       const cache = rel === "/index.html" ? "public, max-age=300" : "public, max-age=86400";
+      if (rel === "/index.html") {
+        const proto = (req.headers["x-forwarded-proto"] || "http").split(",")[0];
+        const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
+        return fs.readFile(file, "utf8", (e2, html) => {
+          if (e2) { res.writeHead(500); return res.end("Server error"); }
+          const out = html.split("__ORIGIN__").join(proto + "://" + host);
+          res.writeHead(200, { "Content-Type": type, "Cache-Control": "public, max-age=300" });
+          res.end(out);
+        });
+      }
       const range = req.headers.range;
       if (range) {
         const m = /bytes=(\d*)-(\d*)/.exec(range);

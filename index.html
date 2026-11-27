@@ -7,7 +7,12 @@
 <meta name="description" content="Larissa Wyss, Swiss teacher in training with Indonesian roots, applies for a two-week internship in Bali, 1–14 February 2027.">
 <meta property="og:title" content="Larissa Wyss, Teacher in Training">
 <meta property="og:description" content="Swiss teacher in training. Indonesian roots. Ready to lead your class in Bali, 1–14 February 2027.">
-<meta property="og:image" content="/media/pool.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="__ORIGIN__/">
+<meta property="og:image" content="__ORIGIN__/media/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -178,6 +183,16 @@ footer{background:var(--ink);color:#C5DABB;padding:34px 0;font-size:14px}
 footer a{color:var(--paddy)}
 footer ul{padding-left:18px;margin:8px 0 0}
 
+/* floating whatsapp (desktop) + for-school chip + share */
+.fab{position:fixed;right:22px;bottom:22px;z-index:40;display:none;align-items:center;gap:10px;background:#25D366;color:#06210f;text-decoration:none;font-weight:700;padding:14px 20px 14px 16px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.28);transition:transform .15s}
+.fab:hover{transform:translateY(-3px)}
+.fab svg{width:26px;height:26px;flex:none}
+@media(min-width:820px){.fab{display:inline-flex}}
+.for{display:inline-block;background:var(--sun);color:var(--ink);font-weight:700;font-size:14px;padding:7px 14px;border-radius:999px;margin-bottom:16px}
+.for[hidden]{display:none}
+.sharebtn{background:transparent;border:2px solid var(--paper);color:var(--paper);font:700 16px var(--body);padding:15px 24px;border-radius:999px;cursor:pointer}
+.sharebtn:hover{transform:translateY(-2px)}
+.sharebtn.dk{border-color:var(--ink);color:var(--ink);padding:12px 20px;font-size:15px;margin-top:16px}
 /* sticky mobile bar */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(15,34,25,.96);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px}
 .bar .btn{flex:1;padding:13px 10px;font-size:15px}
@@ -207,6 +222,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 <header class="hero" id="top">
   <div class="wrap">
     <div>
+      <div class="for" id="forSchool" hidden></div>
       <div class="eyebrow" data-i18n="eyebrow"></div>
       <div class="hello" aria-live="off"><span class="w" id="hw">Grüezi</span>.<small id="hl"></small></div>
       <h1 data-i18n="h1"></h1>
@@ -261,6 +277,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
       <div class="clip"><div class="vbox"><video muted loop playsinline preload="metadata" poster="media/team.jpg" data-clip><source src="media/team.mp4" type="video/mp4"></video></div><p data-i18n="v3"></p></div>
     </div>
     <p class="hint" data-i18n="hint"></p>
+    <button class="sharebtn dk" type="button" data-share data-i18n="share_btn"></button>
   </div>
 </section>
 
@@ -348,6 +365,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     <div class="reach">
       <a class="btn sun" data-wa href="https://wa.me/41765985541" data-i18n="cta1"></a>
       <a class="btn" data-mail href="mailto:larissa@iwyss.ch" data-i18n="cta2"></a>
+      <button class="sharebtn" type="button" data-share data-i18n="share_btn"></button>
     </div>
     <div class="small">
       <span>larissa@iwyss.ch</span><span>+41 76 598 55 41</span>
@@ -368,6 +386,10 @@ footer ul{padding-left:18px;margin:8px 0 0}
   </div>
 </footer>
 
+<a class="fab" data-wa href="https://wa.me/41765985541" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/></svg>
+  <span data-i18n="fab"></span>
+</a>
 <div class="bar">
   <a class="btn sun" data-wa href="https://wa.me/41765985541" data-i18n="cta1short"></a>
   <a class="btn" data-mail href="mailto:larissa@iwyss.ch" data-i18n="cta2short"></a>
@@ -384,7 +406,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Swiss teacher in training. Indonesian roots. Ready to lead your class.",
     heroLede:"Two weeks, full time, no cost to your school. Four school internships behind me and three languages in my pocket.",
     cta1:"Message me on WhatsApp",cta2:"Send an email",cta1short:"WhatsApp",cta2short:"Email",
-    vtag:"Teaching English in Bali",sound_on:"Sound on",sound_off:"Sound off",
+    fab:"Chat on WhatsApp",share_btn:"Send to a colleague",for_label:"Prepared for {s}",share_text:"Have you seen this? A Swiss teacher in training with native Bahasa and German, English C1, offering a two-week internship in Bali (1–14 Feb 2027) at no cost to the school. She would be perfect for our school:",vtag:"Teaching English in Bali",sound_on:"Sound on",sound_off:"Sound off",
     s1:"years working with children",s2:"teaching internships in Swiss schools",s3:"languages",s4:"cost to your school",
     why_eye:"Why say yes",why_h:"A trainee who takes responsibility from day one.",
     c1h:"She leads",c1p:"Four teaching internships and regular substitute teaching in Swiss schools. I take over a class and run it.",
@@ -443,7 +465,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Angehende Lehrerin aus der Schweiz. Indonesische Wurzeln. Bereit, Ihre Klasse zu führen.",
     heroLede:"Zwei Wochen, Vollzeit, ohne Kosten für Ihre Schule. Vier Schulpraktika im Rücken und drei Sprachen im Gepäck.",
     cta1:"Schreib mir auf WhatsApp",cta2:"E-Mail senden",cta1short:"WhatsApp",cta2short:"E-Mail",
-    vtag:"Englischunterricht in Bali",sound_on:"Ton an",sound_off:"Ton aus",
+    fab:"Per WhatsApp schreiben",share_btn:"An eine Kollegin oder einen Kollegen senden",for_label:"Vorbereitet für {s}",share_text:"Hast du das gesehen? Angehende Schweizer Lehrerin mit Bahasa und Deutsch als Muttersprachen und Englisch C1, bietet ein zweiwöchiges Praktikum in Bali an (1.–14. Feb. 2027), ohne Kosten für die Schule. Sie wäre perfekt für unsere Schule:",vtag:"Englischunterricht in Bali",sound_on:"Ton an",sound_off:"Ton aus",
     s1:"Jahre Arbeit mit Kindern",s2:"Unterrichtspraktika an Schweizer Schulen",s3:"Sprachen",s4:"Kosten für Ihre Schule",
     why_eye:"Warum Ja sagen",why_h:"Eine Praktikantin, die vom ersten Tag an Verantwortung übernimmt.",
     c1h:"Sie führt",c1p:"Vier Unterrichtspraktika und regelmässige Stellvertretungen an Schweizer Schulen. Ich übernehme eine Klasse und leite sie.",
@@ -502,7 +524,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
     h1:"Calon guru dari Swiss. Berakar Indonesia. Siap memimpin kelas Anda.",
     heroLede:"Dua minggu, penuh waktu, tanpa biaya untuk sekolah Anda. Empat magang di sekolah dan tiga bahasa di tangan saya.",
     cta1:"Kirim WhatsApp",cta2:"Kirim surel",cta1short:"WhatsApp",cta2short:"Surel",
-    vtag:"Mengajar Bahasa Inggris di Bali",sound_on:"Suara nyala",sound_off:"Suara mati",
+    fab:"Chat lewat WhatsApp",share_btn:"Kirim ke rekan guru",for_label:"Disiapkan untuk {s}",share_text:"Sudah lihat ini? Calon guru dari Swiss dengan bahasa ibu Indonesia dan Jerman serta Inggris C1, menawarkan magang dua minggu di Bali (1–14 Feb 2027) tanpa biaya untuk sekolah. Dia cocok sekali untuk sekolah kita:",vtag:"Mengajar Bahasa Inggris di Bali",sound_on:"Suara nyala",sound_off:"Suara mati",
     s1:"tahun bekerja dengan anak-anak",s2:"magang mengajar di sekolah Swiss",s3:"bahasa",s4:"biaya untuk sekolah Anda",
     why_eye:"Alasan menerima",why_h:"Peserta magang yang siap bertanggung jawab sejak hari pertama.",
     c1h:"Dia memimpin",c1p:"Empat magang mengajar dan tugas rutin sebagai guru pengganti di sekolah Swiss. Saya mengambil alih kelas dan menjalankannya.",
@@ -596,13 +618,19 @@ footer ul{padding-left:18px;margin:8px 0 0}
   var heroVid=document.getElementById("heroVid"), heroSound=document.getElementById("heroSound");
   function soundLabel(){ heroSound.textContent = heroVid.muted ? D().sound_on : D().sound_off; }
 
+  var school="";
+  try{ school=(new URLSearchParams(location.search).get("school")||"").replace(/[<>]/g,"").trim().slice(0,60); }catch(e){}
+  function renderSchool(){
+    var el=document.getElementById("forSchool");
+    if(school){ el.hidden=false; el.textContent=D().for_label.replace("{s}",school); document.title="Larissa Wyss for "+school; }
+  }
   function apply(l){
     lang=l; document.documentElement.lang=l;
     document.querySelectorAll("[data-i18n]").forEach(function(el){ var v=D()[el.getAttribute("data-i18n")]; if(v!==undefined) el.textContent=v; });
     document.querySelectorAll("[data-lang]").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-lang")===l?"true":"false"); });
-    document.querySelectorAll("[data-wa]").forEach(function(a){ a.href="https://wa.me/41765985541?text="+encodeURIComponent(D().wa_text); a.target="_blank"; a.rel="noopener"; });
+    document.querySelectorAll("[data-wa]").forEach(function(a){ a.href="https://wa.me/41765985541?text="+encodeURIComponent(D().wa_text+(school?" ("+school+")":"")); a.target="_blank"; a.rel="noopener"; });
     document.querySelectorAll("[data-mail]").forEach(function(a){ a.href="mailto:larissa@iwyss.ch?subject="+encodeURIComponent(D().mail_sub); });
-    greet(); renderRail(); renderLangs(); renderCount(); soundLabel();
+    greet(); renderRail(); renderLangs(); renderCount(); soundLabel(); renderSchool();
     try{ localStorage.setItem("lw-lang",l); }catch(e){}
   }
   document.querySelectorAll("[data-lang]").forEach(function(b){ b.addEventListener("click",function(){ apply(b.getAttribute("data-lang")); }); });
@@ -622,6 +650,14 @@ footer ul{padding-left:18px;margin:8px 0 0}
   });
   heroSound.addEventListener("click",function(e){ e.stopPropagation(); heroVid.muted=!heroVid.muted; if(!heroVid.muted){ muteOthers(heroVid); var p=heroVid.play(); if(p&&p.catch)p.catch(function(){}); } soundLabel(); });
 
+  document.querySelectorAll("[data-share]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var url=location.origin+"/?lang="+lang+(school?"&school="+encodeURIComponent(school):"");
+      var text=D().share_text;
+      if(navigator.share){ navigator.share({title:"Larissa Wyss",text:text,url:url}).catch(function(){}); }
+      else { window.open("https://wa.me/?text="+encodeURIComponent(text+" "+url),"_blank","noopener"); }
+    });
+  });
   document.querySelectorAll("[data-copy]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var v=btn.getAttribute("data-copy");
