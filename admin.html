@@ -280,7 +280,7 @@ function personCard(s){
   var follow=s.status==="sent"&&!(t&&t.visits);
   return h("div",{class:"school h"+hv},[
     h("div",{class:"top"},[h("div",{},[h("h3",{},[grip(s,true),s.name]),h("div",{class:"sub"},[(s.phone?"WhatsApp "+s.phone+(waNum(s)?"":" (Vorwahl fehlt, z. B. +41…)")+" · ":"Keine Nummer · ")+"Sprache: "+LN[s.lang]])]),
-      h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow?h("span",{class:"badge follow"},["Noch nicht geöffnet"]):null,
+      h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow&&due(s)?h("span",{class:"badge follow"},["Nachfassen fällig"]):null,
         h("select",{class:"st",onchange:function(ev){ api("PUT","/api/schools/"+s.id,{status:ev.target.value}).then(load); }},Object.keys(PST).map(function(k){ return h("option",{value:k,selected:k===s.status},[PST[k]]); }))])]),
     t&&t.visits?h("div",{class:"stats"},[
       h("span",{},[h("b",{},[String(t.visits)])," Öffnungen (",h("b",{},[String(t.uniq)])," Geräte)"]),
