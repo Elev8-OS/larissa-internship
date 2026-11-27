@@ -7,9 +7,9 @@
     "start": "node server.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "dependencies": {
-    "pdfkit": "^0.21.0"
+    "pdfkit": "0.15.2"
   }
 }
