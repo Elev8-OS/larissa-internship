@@ -201,7 +201,7 @@ async function api(req, res, url) {
         if (gc) { found.lat = gc.lat; found.lng = gc.lng; found.approx = gc.approx; console.log("maps geocoded via", gc.src); }
         else console.error("maps geocode failed for:", found.name, "|", found.address);
       }
-      const extra = async (n, a) => { try { return n ? await Promise.race([enrich.enrich(n, a || "", found.lat, found.lng), new Promise((r) => setTimeout(() => r(null), 20000))]) : null; } catch (e) { console.error("enrich failed", e.message); return null; } };
+      const extra = async (n, a) => { try { const x = n ? await Promise.race([enrich.enrich(n, a || "", found.lat, found.lng), new Promise((r) => setTimeout(() => r(null), 25000))]) : null; console.log("enrich:", n, "->", x ? [x.website, x.email, x.phone].join(" | ") : "nothing"); return x; } catch (e) { console.error("enrich failed", e.message); return null; } };
       if (!found.lat && (found.name || found.address)) return json(res, 200, { extra: await extra(found.name, found.address), name: found.name, address: found.address || "", nopos: true, dup: (store.findDuplicate({ name: found.name }) || {}).name || "" });
       if (!found.lat) throw new Error("Kein Standort im Link gefunden (Ende: " + found.trail + "). Tipp: Koordinaten wie «-8.65, 115.14» oder den langen Link aus dem Browser einfügen.");
       let address = found.address || "";
