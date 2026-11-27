@@ -191,6 +191,7 @@ http.createServer(async (req, res) => {
     if (pathname === "/admin" || pathname === "/admin/") {
       return sendFile(req, res, path.join(ROOT, "admin.html"), "no-store", { "X-Robots-Tag": "noindex" });
     }
+    if (pathname === "/favicon.ico") return sendFile(req, res, path.join(ROOT, "media", "favicon-32.png"), "public, max-age=86400");
     if (pathname === "/") return sendIndex(req, res, null);
     const sm = /^\/s\/([a-z0-9-]{3,40})\/?$/.exec(pathname);
     if (sm) return sendIndex(req, res, store.getByToken(sm[1]));
