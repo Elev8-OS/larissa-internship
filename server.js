@@ -116,7 +116,7 @@ function sendFile(req, res, file, cacheCtl, extraHeaders) {
   });
 }
 
-// ---------- downloads (/d/<token|g>/<cv|letter|word>/<lang>?s=<session>) ----------
+// ---------- downloads (/d/<token|g>/<cv|letter>/<lang>?s=<session>) ----------
 function download(req, res, parts, query) {
   const tok = parts[0], kind = parts[1], lang = LANGS.includes(parts[2]) ? parts[2] : "en";
   const school = tok === "g" ? null : store.getByToken(tok);
@@ -126,7 +126,6 @@ function download(req, res, parts, query) {
   if (!isAdmin(req) && sid) store.track({ s: sid, k: school ? school.token : "", e: kind === "cv" ? "cv" : kind === "letter" ? "letter" : "dl_other", d: { x: lang } });
   const docs = path.join(ROOT, "media", "docs");
   if (kind === "cv") return sendFile(req, res, path.join(docs, "Larissa-Wyss_CV_" + U + ".pdf"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_CV_' + U + '.pdf"' });
-  if (kind === "word") return sendFile(req, res, path.join(docs, "Larissa-Wyss_Cover-Letter_" + U + "_editable.docx"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + U + '_editable.docx"' });
   if (kind === "letter") {
     if (!school || school.kind === "person") return sendFile(req, res, path.join(docs, "Larissa-Wyss_Cover-Letter_" + U + ".pdf"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + U + '.pdf"' });
     const copy = Object.assign({}, school, { note: lang === school.lang ? school.note : "" });
@@ -195,7 +194,7 @@ http.createServer(async (req, res) => {
     if (pathname === "/") return sendIndex(req, res, null);
     const sm = /^\/s\/([a-z0-9-]{3,40})\/?$/.exec(pathname);
     if (sm) return sendIndex(req, res, store.getByToken(sm[1]));
-    const dm = /^\/d\/([a-z0-9-]{1,40})\/(cv|letter|word)\/(en|de|id)$/.exec(pathname);
+    const dm = /^\/d\/([a-z0-9-]{1,40})\/(cv|letter)\/(en|de|id)$/.exec(pathname);
     if (dm) return download(req, res, [dm[1], dm[2], dm[3]], url.searchParams);
     const rel = path.posix.normalize(pathname);
     if (rel.startsWith("/media/")) {

@@ -80,7 +80,7 @@ function copy(text,msg){ try{ navigator.clipboard.writeText(text).then(function(
 function dur(s){ s=Math.round(s||0); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)+" min"; }
 function ago(t){ if(!t) return "nie"; var d=(Date.now()-t)/1000; if(d<90) return "gerade eben"; if(d<3600) return "vor "+Math.round(d/60)+" Min"; if(d<86400) return "vor "+Math.round(d/3600)+" Std"; return "vor "+Math.round(d/86400)+" Tagen"; }
 function when(t){ var d=new Date(t); return d.toLocaleDateString("de-CH",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"}); }
-var EV={wa:"WhatsApp",mail:"E-Mail",cv:"CV geladen",letter:"Brief geladen",dl_other:"Word geladen",share:"Weitergeleitet",copy:"E-Mail kopiert",lang:"Sprache",faq:"FAQ",sound:"Ton an",video:"Video"};
+var EV={wa:"WhatsApp",mail:"E-Mail",cv:"CV geladen",letter:"Brief geladen",dl_other:"Anderes Dokument geladen",share:"Weitergeleitet",copy:"E-Mail kopiert",lang:"Sprache",faq:"FAQ",sound:"Ton an",video:"Video"};
 var HOT={wa:1,mail:1,cv:1,letter:1,dl_other:1,share:1};
 var SEC={forus:"Persönlicher Absatz",hello:"Begrüssungsvideo",why:"Warum ich",bali:"Bali-Clips",path:"Mein Weg",swiss:"Ausbildung CH",languages:"Sprachen",plan:"Zwei Wochen",faq:"FAQ",ai:"KI-Hinweis",contact:"Kontakt"};
 var STATUS={draft:"Entwurf",sent:"Gesendet",replied:"Antwort erhalten",yes:"Zusage",no:"Absage"};

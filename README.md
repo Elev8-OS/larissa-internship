@@ -5,7 +5,7 @@ Site (English, German, Indonesian) for Larissa's two-week teaching internship in
 - `index.html`: the public site (HTML, CSS, JS, all texts in a `T` dictionary)
 - `admin.html`: admin dashboard at `/admin` (add schools, copy links and messages, see statistics)
 - `server.js`: Node server (routes, login, tracking API, downloads); `lib/` holds the JSON store and the letter PDF generator
-- `media/docs/`: CV PDFs and editable Word letters; the school letters are generated on request
+- `media/docs/`: CV PDFs and generic letter PDFs; the school letters are generated on request
 
 ## How it works
 - Each school gets its own link `/s/<token>`: school name, personal paragraph, language, link preview and the cover letter PDF are personalised.
