@@ -332,7 +332,17 @@ function renderToday(){
   var tot={sent:0,replied:0,yes:0,no:0}; S.forEach(function(s){ if(s.status!=="draft") tot.sent++; if(s.status==="replied") tot.replied++; if(s.status==="yes") tot.yes++; if(s.status==="no") tot.no++; });
   var rs={}; S.forEach(function(s){ if(s.status==="no"&&s.reason) rs[s.reason]=(rs[s.reason]||0)+1; });
   var rtxt=Object.keys(rs).map(function(k){ return REASON[k]+": "+rs[k]; }).join(", ");
-  var mailBody="Wochenrückblick Praktikum Bali\n\nDiese Woche: "+cnt.sent+" Anfragen gesendet, "+cnt.fu+" nachgefasst, "+cnt.replied+" Antworten, "+cnt.yes+" Zusagen, "+cnt.no+" Absagen. "+cnt.open+" Schulen haben die Seite geöffnet.\nInsgesamt: "+tot.sent+" von "+S.length+" Schulen angeschrieben.\n\nFällig zum Nachfassen: "+(fu.map(function(s){ return s.name; }).join(", ")||"nichts")+"\nAls Nächstes anschreiben: "+(nx.map(function(s){ return s.name; }).join(", ")||"nichts");
+  function dd(s){ return Math.round((now-Math.max(s.statusAt||s.created,s.followAt||0))/DAY); }
+  function bl(a,f){ return a.length?a.map(function(x){ return "  • "+f(x); }).join("\n"):"  – nichts –"; }
+  var wkFrom=new Date(wk).toLocaleDateString("de-CH",{day:"numeric",month:"long"}), wkTo=new Date(now).toLocaleDateString("de-CH",{day:"numeric",month:"long",year:"numeric"});
+  var mailBody="Hallo Larissa\n\nHier ist dein Rückblick auf die Praktikumssuche für Bali (1.–14. Februar 2027).\n"+
+    "\nWOCHE: "+wkFrom+" bis "+wkTo+"\n────────────────────\n"+
+    "  ✉ Anfragen gesendet: "+cnt.sent+"\n  💬 Nachgefasst: "+cnt.fu+"\n  📨 Antworten erhalten: "+cnt.replied+"\n  🎉 Zusagen: "+cnt.yes+"\n  ✗ Absagen: "+cnt.no+"\n  👀 Schulen haben die Seite geöffnet: "+cnt.open+"\n"+
+    "\nGESAMTSTAND\n────────────────────\n  "+tot.sent+" von "+S.length+" Schulen angeschrieben, "+tot.replied+" Antworten, "+tot.yes+" Zusagen, "+tot.no+" Absagen"+(rtxt?" ("+rtxt+")":"")+".\n"+
+    "\nJETZT NACHFASSEN ("+fu.length+")\n────────────────────\n"+bl(fu,function(s){ return s.name+" (seit "+dd(s)+" Tagen ohne Antwort)"; })+"\n"+
+    "\nTERMINE ("+ap.length+")\n────────────────────\n"+bl(ap,function(s){ return s.name+": "+dtxt(s.apptDate)+(s.apptNote?", "+s.apptNote:""); })+"\n"+
+    "\nALS NÄCHSTES ANSCHREIBEN\n────────────────────\n"+bl(nx,function(s){ return s.name+(s.distKm?" ("+s.distKm+" km, ca. "+s.distMin+" Min. mit dem Roller)":""); })+"\n"+
+    "\nZum Backend: "+DATA.origin+"/admin\n\nViel Erfolg!";
   var fuKids=fu.length?fu.map(function(s){ var dd=Math.round((now-Math.max(s.statusAt||s.created,s.followAt||0))/DAY); return miniRow(s,"Seit "+dd+" Tagen ohne Antwort"+(s.distKm?" · "+s.distKm+" km":""),[
     waNum(s)?h("a",{class:"btn sm",href:waLink(s,followText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none",onclick:function(){ followed(s,"WhatsApp"); }},["💬 Nachfassen"]):null,
     s.contactEmail?h("a",{class:"btn sm",href:mailto(s),style:"text-decoration:none",onclick:function(){ followed(s,"Mail"); }},["✉ Mail"]):null,

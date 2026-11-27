@@ -5,6 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
+- Wochenrückblick-Mail übersichtlicher: Zeitraum, Abschnitte mit Linien und Aufzählungen, Gesamtstand, Nachfassen, Termine und nächste Schulen, Link zum Backend.
+- `1660ef4` Changelog: fehlende Commit-IDs ergänzt.
 - Korrektur: Fehlende Commit-IDs im Changelog ergänzt.
 - `6414413` Neue Startseite «Heute»: Nachfassen fällig, Termine, beste Entwürfe zum Anschreiben und Wochenrückblick (mit Mail-Knopf).
 - `6414413` Pro Schule: Kontaktprotokoll (Status-Änderungen werden automatisch protokolliert), Termin mit Kalender-Download (.ics), drei Kriterien-Häkchen, Absage-Grund und Score (Priorität, Distanz, Kriterien, Kontakt, Aktivität, auch als Sortierung).
