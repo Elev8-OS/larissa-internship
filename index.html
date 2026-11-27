@@ -208,6 +208,12 @@ footer ul{padding-left:18px;margin:8px 0 0}
 .sharebtn{background:transparent;border:2px solid var(--paper);color:var(--paper);font:700 16px var(--body);padding:15px 24px;border-radius:999px;cursor:pointer}
 .sharebtn:hover{transform:translateY(-2px)}
 .sharebtn.dk{border-color:var(--ink);color:var(--ink);padding:12px 20px;font-size:15px;margin-top:16px}
+/* photo lightbox */
+.zoomable{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(15,34,25,.88);display:flex;align-items:center;justify-content:center;padding:20px;cursor:zoom-out}
+.lb[hidden]{display:none}
+.lb img{width:min(88vw,520px);height:min(88vw,520px);border-radius:50%;box-shadow:0 0 0 6px var(--paddy),0 20px 60px rgba(0,0,0,.5);background:var(--paper)}
+.lb button{position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--ink);font:700 22px/1 var(--body);cursor:pointer}
 /* personal note + privacy */
 .forus{padding:34px 0 0}.forus[hidden]{display:none}
 .fbox{background:var(--white);border:1px solid var(--line);border-left:6px solid var(--sun);border-radius:18px;padding:24px 26px}
@@ -239,7 +245,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="/media/larissa.png" alt="" width="32" height="32">Larissa Wyss<span>.</span></a>
+    <a class="brand" href="#top"><img class="zoomable" src="/media/larissa.png" alt="Larissa Wyss" width="32" height="32" tabindex="0" role="button">Larissa Wyss<span>.</span></a>
     <div class="links">
       <a href="#why" data-i18n="nav_why"></a>
       <a href="#bali" data-i18n="nav_bali"></a>
@@ -417,7 +423,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 
 <section id="contact" class="contact">
   <div class="wrap">
-    <div class="cthead"><img src="/media/larissa.png" alt="Larissa Wyss" width="104" height="104" loading="lazy"><div><div class="eyebrow" data-i18n="ct_eye"></div><h2 data-i18n="ct_h"></h2></div></div>
+    <div class="cthead"><img class="zoomable" src="/media/larissa.png" alt="Larissa Wyss" width="104" height="104" loading="lazy" tabindex="0" role="button"><div><div class="eyebrow" data-i18n="ct_eye"></div><h2 data-i18n="ct_h"></h2></div></div>
     <p data-i18n="ct_p"></p>
     <div class="reach">
       <a class="btn sun" data-wa href="https://wa.me/41765985541" data-i18n="cta1"></a>
@@ -451,6 +457,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
   </div>
 </footer>
 
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Larissa Wyss"><button type="button" aria-label="Close">×</button><img src="/media/larissa-large.png" alt="Larissa Wyss" width="520" height="520"></div>
 <a class="fab" data-wa href="https://wa.me/41765985541" aria-label="WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-5 4v-4H5a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"/></svg>
   <span data-i18n="fab"></span>
@@ -749,6 +756,13 @@ footer ul{padding-left:18px;margin:8px 0 0}
       try{ navigator.clipboard.writeText(v).then(function(){btn.textContent=D().copied;setTimeout(function(){btn.textContent=D().copy_email},1600)},function(){btn.textContent=v;}); }catch(e){ btn.textContent=v; }
     });
   });
+
+  var lb=document.getElementById("lb");
+  function openLb(e){ e.preventDefault(); lb.hidden=false; lb.querySelector("button").focus(); }
+  function closeLb(){ lb.hidden=true; }
+  document.querySelectorAll(".zoomable").forEach(function(im){ im.addEventListener("click",openLb); im.addEventListener("keydown",function(e){ if(e.key==="Enter"||e.key===" ") openLb(e); }); });
+  lb.addEventListener("click",closeLb);
+  document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeLb(); });
 
   var start="en";
   try{
