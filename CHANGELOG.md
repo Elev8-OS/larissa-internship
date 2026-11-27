@@ -5,6 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
+- Duplikat-Prüfung beim Anlegen einer Schule (gleicher Name oder Standort unter 150 m). Warnung schon beim Maps-Link, beim Speichern Rückfrage «Trotzdem anlegen?».
+- `ad7077a` Changelog bereinigt.
 - Changelog bereinigt: doppelte Zeilen entfernt, ID ergänzt.
 - `005f3b4` Wochenrückblick-Mail übersichtlicher: Zeitraum, Abschnitte mit Linien und Aufzählungen, Gesamtstand, Nachfassen, Termine und nächste Schulen, Link zum Backend.
 - `1660ef4` Changelog: fehlende Commit-IDs ergänzt.

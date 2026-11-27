@@ -166,7 +166,7 @@ async function api(req, res, url) {
     return json(res, 200, { checklist: store.getChecklist(), schools: store.listSchools().map((s) => Object.assign({}, s, { stats: st[s.token] || null })), general: st[""] || null, origin: origin(req) });
   }
   if (p === "/api/schools" && m === "POST") {
-    try { return json(res, 200, store.createSchool(JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
+    try { const b = JSON.parse(await readBody(req, 8192)); return json(res, 200, store.createSchool(b, !!b.force)); } catch (e) { return json(res, e.dup ? 409 : 400, { error: e.message }); }
   }
   const mm = /^\/api\/schools\/([a-f0-9]+)$/.exec(p);
   if (mm && m === "PUT") {
@@ -198,7 +198,8 @@ async function api(req, res, url) {
         const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=" + found.lat + "&lon=" + found.lng, { headers: { "User-Agent": "larissa-internship-admin/1.0" }, signal: AbortSignal.timeout(6000) });
         const j = await r.json(); address = j.display_name || "";
       } catch (e) {}
-      return json(res, 200, Object.assign({ address }, found, geo.fromHome(found.lat, found.lng)));
+      const dup = store.findDuplicate({ name: found.name, lat: found.lat, lng: found.lng });
+      return json(res, 200, Object.assign({ address, dup: dup ? dup.name : "" }, found, geo.fromHome(found.lat, found.lng)));
     } catch (e) { return json(res, 400, { error: e.message }); }
   }
   if (p === "/api/changelog" && m === "GET") {
