@@ -5,7 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Cornerstone College Canggu vervollständigt (E-Mail, WhatsApp, Altersstufen, persönlicher Absatz, Hinweis zur Eröffnung im Juli 2027). Vorhandene Einträge werden nur in leeren Feldern ergänzt.
+- Maps-Import sucht jetzt selbst Website, E-Mail, Telefon/WhatsApp, Altersstufe und Sprache der Schule und schlägt einen Absatz für Seite und Brief vor. Nur leere Felder werden gefüllt.
+- `7aa90a8` Cornerstone College Canggu vervollständigt (E-Mail, WhatsApp, Altersstufen, persönlicher Absatz, Hinweis zur Eröffnung im Juli 2027). Vorhandene Einträge werden nur in leeren Feldern ergänzt.
 - `688de24` Korrektur: Adress-Aufbereitung der Standortsuche schnitt «Kabupaten» falsch ab.
 - `c0ba8bc` Maps-Import: zusätzliche Standortsuche (OpenStreetMap-Varianten und Photon). Wird kein Standort gefunden, werden Name und Adresse trotzdem übernommen.
 - `f480a44` Maps-Import versteht jetzt Links, die nur Name und Adresse enthalten (z. B. «Cornerstone College Canggu»): Der Standort wird über OpenStreetMap gesucht, die Adresse kommt direkt aus dem Link.

@@ -6,6 +6,7 @@ const path = require("path");
 const crypto = require("crypto");
 const store = require("./lib/store");
 const geo = require("./lib/geo");
+const enrich = require("./lib/enrich");
 const { buildLetter } = require("./lib/letter");
 
 const PORT = process.env.PORT || 3000;
@@ -200,7 +201,8 @@ async function api(req, res, url) {
         if (gc) { found.lat = gc.lat; found.lng = gc.lng; found.approx = gc.approx; console.log("maps geocoded via", gc.src); }
         else console.error("maps geocode failed for:", found.name, "|", found.address);
       }
-      if (!found.lat && (found.name || found.address)) return json(res, 200, { name: found.name, address: found.address || "", nopos: true, dup: (store.findDuplicate({ name: found.name }) || {}).name || "" });
+      const extra = async (n, a) => { try { return n ? await Promise.race([enrich.enrich(n, a || "", found.lat, found.lng), new Promise((r) => setTimeout(() => r(null), 20000))]) : null; } catch (e) { console.error("enrich failed", e.message); return null; } };
+      if (!found.lat && (found.name || found.address)) return json(res, 200, { extra: await extra(found.name, found.address), name: found.name, address: found.address || "", nopos: true, dup: (store.findDuplicate({ name: found.name }) || {}).name || "" });
       if (!found.lat) throw new Error("Kein Standort im Link gefunden (Ende: " + found.trail + "). Tipp: Koordinaten wie «-8.65, 115.14» oder den langen Link aus dem Browser einfügen.");
       let address = found.address || "";
       if (!address) try {
@@ -208,7 +210,7 @@ async function api(req, res, url) {
         const j = await r.json(); address = j.display_name || "";
       } catch (e) {}
       const dup = store.findDuplicate({ name: found.name, lat: found.lat, lng: found.lng });
-      return json(res, 200, Object.assign({ address, dup: dup ? dup.name : "" }, found, geo.fromHome(found.lat, found.lng)));
+      return json(res, 200, Object.assign({ address, dup: dup ? dup.name : "", extra: await extra(found.name, address) }, found, geo.fromHome(found.lat, found.lng)));
     } catch (e) { return json(res, 400, { error: e.message }); }
   }
   if (p === "/api/changelog" && m === "GET") {
