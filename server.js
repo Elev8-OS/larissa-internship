@@ -80,9 +80,9 @@ function sendIndex(req, res, school) {
   let html = indexHtml();
   let sdata = null, title = "Larissa Wyss, Teacher in Training", desc = "Swiss teacher in training. Ready to lead your class in Bali, 1–14 February 2027.";
   if (school) {
-    sdata = { k: school.token, n: school.name, l: school.lang, sal: school.salutation, c: school.contactName, note: school.note };
-    const o = (OG[school.lang] || OG.en)(school.name);
-    title = o[0]; desc = o[1];
+    if (school.kind === "person") sdata = { k: school.token, l: school.lang, p: 1 };
+    else sdata = { k: school.token, n: school.name, l: school.lang, sal: school.salutation, c: school.contactName, note: school.note };
+    if (school.kind !== "person") { const o = (OG[school.lang] || OG.en)(school.name); title = o[0]; desc = o[1]; }
     html = html.replace("</head>", '<meta name="robots" content="noindex,nofollow">\n</head>');
   }
   if (isAdmin(req)) sdata = Object.assign(sdata || {}, { admin: 1 });
@@ -128,7 +128,7 @@ function download(req, res, parts, query) {
   if (kind === "cv") return sendFile(req, res, path.join(docs, "Larissa-Wyss_CV_" + U + ".pdf"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_CV_' + U + '.pdf"' });
   if (kind === "word") return sendFile(req, res, path.join(docs, "Larissa-Wyss_Cover-Letter_" + U + "_editable.docx"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + U + '_editable.docx"' });
   if (kind === "letter") {
-    if (!school) return sendFile(req, res, path.join(docs, "Larissa-Wyss_Cover-Letter_" + U + ".pdf"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + U + '.pdf"' });
+    if (!school || school.kind === "person") return sendFile(req, res, path.join(docs, "Larissa-Wyss_Cover-Letter_" + U + ".pdf"), "no-store", { "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + U + '.pdf"' });
     const copy = Object.assign({}, school, { note: lang === school.lang ? school.note : "" });
     res.writeHead(200, { "Content-Type": "application/pdf", "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="Larissa-Wyss_Cover-Letter_' + asciiName(school.name) + "_" + U + '.pdf"' });
     const doc = buildLetter(copy, lang);

@@ -102,6 +102,9 @@ function emailText(s){ var l=s.lang, u=link(s), sal=salute(s), T={
 function followText(s){ var u=link(s); return {en:"Hello! I'm Larissa Wyss, the teacher in training who wrote to you about a 2-week internship at "+s.name+" (1–14 Feb 2027). I just wanted to follow up in case my message got lost. I'd be very happy to introduce myself in a short 15-minute video call, whenever it suits you. Intro page: "+u,
  de:"Guten Tag! Hier ist Larissa Wyss, die angehende Lehrerin, die Ihnen wegen eines 2-wöchigen Praktikums bei "+s.name+" (1.–14. Feb. 2027) geschrieben hat. Ich wollte kurz nachfassen, falls meine Nachricht untergegangen ist. Gerne stelle ich mich in einem kurzen Videogespräch von 15 Minuten vor, wann immer es Ihnen passt. Vorstellung: "+u,
  id:"Selamat siang! Saya Larissa Wyss, calon guru yang menulis kepada Anda tentang magang dua minggu di "+s.name+" (1–14 Feb 2027). Saya ingin menindaklanjuti kalau-kalau pesan saya terlewat. Dengan senang hati saya memperkenalkan diri dalam panggilan video singkat 15 menit, kapan pun Anda berkenan. Halaman perkenalan: "+u}[s.lang]; }
+function shareText(s){ var u=link(s), n=s.name.split(" ")[0]; return {de:"Hallo "+n+"! Ich suche für Februar 2027 ein zweiwöchiges Praktikum als angehende Lehrerin in Bali. Ich habe dafür eine kleine Seite mit Videos gemacht. Kennst du jemanden, der eine Schule in Bali kennt oder dort arbeitet? Es würde mir sehr helfen, wenn du den Link weiterleiten könntest: "+u+" Danke dir von Herzen! Larissa",
+ en:"Hi "+n+"! I'm looking for a two-week teaching internship in Bali in February 2027. I made a small page with videos about me. Do you know anyone who works at or knows a school in Bali? It would help me a lot if you could forward this link: "+u+" Thank you so much! Larissa",
+ id:"Halo "+n+"! Saya mencari magang mengajar dua minggu di Bali pada Februari 2027. Saya membuat halaman singkat dengan video tentang saya. Apakah Anda kenal seseorang yang bekerja di atau mengenal sekolah di Bali? Sangat membantu jika Anda dapat meneruskan tautan ini: "+u+" Terima kasih banyak! Larissa"}[s.lang]||""; }
 function waText(s){ var u=link(s); return {en:"Hello! I'm Larissa, a Swiss teacher in training (native Bahasa & German, English C1). I'd love to do a 2-week internship at "+s.name+", 1–14 Feb 2027, free for your school. Short intro with videos: "+u,
  de:"Hallo! Ich bin Larissa, angehende Lehrerin aus der Schweiz (Muttersprachen Bahasa & Deutsch, Englisch C1). Ich würde gern vom 1.–14. Feb. 2027 ein Praktikum bei "+s.name+" machen, kostenlos für Ihre Schule. Kurze Vorstellung mit Videos: "+u,
  id:"Halo! Saya Larissa, calon guru dari Swiss (bahasa ibu: Indonesia & Jerman, Inggris C1). Saya ingin magang dua minggu di "+s.name+" pada 1–14 Feb 2027, tanpa biaya bagi sekolah. Perkenalan singkat dengan video: "+u}[s.lang]; }
@@ -115,20 +118,23 @@ function login(err){
 }
 function load(){ return api("GET","/api/schools").then(function(d){ DATA=d; render(); }).catch(function(e){ if(e.status===401) login(); else app.replaceChildren(h("div",{class:"wrap"},["Fehler: "+e.message])); }); }
 function heat(s){ return s.stats?s.stats.heat:0; }
+var TAB="school";
 function render(){
-  var list=DATA.schools.slice().sort(function(a,b){ return (heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); });
+  var isP=TAB==="person";
+  var list=DATA.schools.filter(function(x){ return (x.kind==="person")===isP; }).sort(function(a,b){ return (heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); });
   var opened=0,wa=0,follow=0,visits=0;
   list.forEach(function(s){ var t=s.stats; if(t&&t.visits){opened++; visits+=t.visits;} if(t) wa+=(t.c.wa||0)+(t.c.mail||0); if(s.status==="sent"&&t&&t.visits) follow++; });
   var g=DATA.general;
-  var head=h("header",{},[h("div",{class:"wrap"},[h("h1",{},["Praktikum Bali · Schulen"]),
-    h("button",{class:"btn",onclick:function(){ edit(null); }},["+ Schule"]),
+  var head=h("header",{},[h("div",{class:"wrap"},[h("h1",{},["Praktikum Bali"]),
+    h("button",{class:"btn",onclick:function(){ edit(null,TAB); }},[isP?"+ Person":"+ Schule"]),
     h("a",{class:"btn ghost",href:"/api/export"},["Backup"]),
     h("button",{class:"btn ghost",onclick:function(){ api("POST","/api/logout",{}).then(function(){ login(); }); }},["Abmelden"])])]);
+  var tabs=h("div",{class:"row",style:"margin:14px 0"},[["school","Schulen"],["person","Teilen-Register"]].map(function(t){ return h("button",{class:"btn sm"+(TAB===t[0]?"":" line"),onclick:function(){ TAB=t[0]; render(); }},[t[1]+" ("+DATA.schools.filter(function(x){ return (x.kind==="person")===(t[0]==="person"); }).length+")"]); }));
   var cards=h("div",{class:"cards"},[
-    card(list.length,"Schulen erfasst"),card(opened,"Link geöffnet"),card(visits,"Öffnungen gesamt"),card(wa,"Klicks auf WhatsApp/E-Mail"),card(follow,"Gesendet & gelesen, bald nachfassen"),
+    card(list.length,isP?"Personen im Register":"Schulen erfasst"),card(opened,"Link geöffnet"),card(visits,"Öffnungen gesamt"),card(wa,"Klicks auf WhatsApp/E-Mail"),card(follow,"Gesendet & gelesen, bald nachfassen"),
     card(g?g.visits:0,"Aufrufe der allgemeinen Seite")]);
-  var body=list.length?list.map(schoolCard):[h("div",{class:"empty"},["Noch keine Schule erfasst. Mit «+ Schule» oben legst du die erste an und bekommst sofort einen eigenen Link."])];
-  app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[cards].concat(body))]));
+  var body=list.length?list.map(isP?personCard:schoolCard):[h("div",{class:"empty"},[(isP?"Noch niemand erfasst. Mit «+ Person» legst du jemanden an, der die Seite weiterverbreiten soll, und bekommst einen eigenen Link zum Teilen.":"Noch keine Schule erfasst. Mit «+ Schule» oben legst du die erste an und bekommst sofort einen eigenen Link.")])];
+  app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,cards].concat(body.map(function(x){ return x; })))]));
 }
 function card(n,l){ return h("div",{class:"card"},[h("b",{},[String(n)]),h("span",{},[l])]); }
 function schoolCard(s){
@@ -159,6 +165,30 @@ function schoolCard(s){
     OPEN[s.id]?details(s):null]);
   return el;
 }
+var PST={draft:"Noch nicht gesendet",sent:"Gesendet",replied:"Hat geantwortet",yes:"Hat geteilt",no:"Kein Interesse"};
+function personCard(s){
+  var t=s.stats, hv=heat(s), c=(t&&t.c)||{};
+  var chips=Object.keys(EV).filter(function(k){ return c[k]; }).map(function(k){ return h("span",{class:"chip"+(HOT[k]?" on":"")},[EV[k]+" ×"+c[k]]); });
+  var follow=s.status==="sent"&&!(t&&t.visits);
+  return h("div",{class:"school h"+hv},[
+    h("div",{class:"top"},[h("div",{},[h("h3",{},[s.name]),h("div",{class:"sub"},["Sprache: "+LN[s.lang]])]),
+      h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow?h("span",{class:"badge follow"},["Noch nicht geöffnet"]):null,
+        h("select",{class:"st",onchange:function(ev){ api("PUT","/api/schools/"+s.id,{status:ev.target.value}).then(load); }},Object.keys(PST).map(function(k){ return h("option",{value:k,selected:k===s.status},[PST[k]]); }))])]),
+    t&&t.visits?h("div",{class:"stats"},[
+      h("span",{},[h("b",{},[String(t.visits)])," Öffnungen (",h("b",{},[String(t.uniq)])," Geräte)"]),
+      h("span",{},["Ø Zeit ",h("b",{},[dur(t.avgActive)])]),h("span",{},["zuletzt ",h("b",{},[ago(t.last)])]),
+      t.uniq>1?h("span",{class:"badge hot"},["Wurde weitergeleitet"]):null]):h("div",{class:"stats sub"},["Noch nicht geöffnet. Link: "+link(s)]),
+    chips.length?h("div",{class:"chips"},chips):null,
+    s.internal?h("div",{class:"sub"},["Notiz: "+s.internal]):null,
+    h("div",{class:"row"},[
+      h("a",{class:"btn sm",href:"https://wa.me/?text="+encodeURIComponent(shareText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none"},["💬 Per WhatsApp senden"]),
+      h("a",{class:"btn sm line",href:"mailto:?subject="+encodeURIComponent("Kurze Bitte: Praktikum in Bali")+"&body="+encodeURIComponent(shareText(s)),style:"text-decoration:none"},["✉ Per Mail senden"]),
+      h("button",{class:"btn sm line",onclick:function(){ copy(shareText(s),"Text kopiert"); }},["Text kopieren"]),
+      h("button",{class:"btn sm line",onclick:function(){ copy(link(s),"Link kopiert"); }},["Link kopieren"]),
+      h("button",{class:"btn sm line",onclick:function(){ OPEN[s.id]=!OPEN[s.id]; render(); }},[OPEN[s.id]?"Details zu":"Statistik"]),
+      h("button",{class:"btn sm line",onclick:function(){ edit(s,"person"); }},["Bearbeiten"])]),
+    OPEN[s.id]?details(s):null]);
+}
 function details(s){
   var t=s.stats, box=h("div",{class:"det"});
   if(!t||!t.visits){ box.appendChild(h("div",{class:"sub"},["Noch keine Besuche."])); return box; }
@@ -172,24 +202,25 @@ function details(s){
   box.appendChild(h("div",{class:"hint"},["Dauer = aktive Zeit auf der Seite. Deine eigenen Besuche (angemeldet) zählen nicht. Besucher mit «Do Not Track» werden nicht erfasst."]));
   return box;
 }
-function edit(s){
-  var isNew=!s; s=s||{name:"",address:"",contactName:"",contactEmail:"",salutation:"team",lang:"en",note:"",internal:"",status:"draft"};
+function edit(s,kind){
+  var isNew=!s, isP=(s?s.kind:kind)==="person"; s=s||{kind:isP?"person":"school",name:"",address:"",contactName:"",contactEmail:"",salutation:"team",lang:isP?"de":"en",note:"",internal:"",status:"draft"};
   var f={}; function field(label,key,el,hint){ f[key]=el; return [h("label",{},[label]),el,hint?h("div",{class:"hint"},[hint]):null]; }
   function inp(key,type){ return h("input",{type:type||"text",value:s[key]||"",maxlength:key==="name"?90:120}); }
   function sel(key,opts){ return h("select",{},Object.keys(opts).map(function(k){ return h("option",{value:k,selected:k===s[key]},[opts[k]]); })); }
+  function F(label,key,el,hint){ return isP&&!{name:1,lang:1,status:1,internal:1}[key]?[]:field(label,key,el,hint); }
   var dlg=h("dialog",{});
-  var form=h("form",{method:"dialog"},[h("h2",{},[isNew?"Neue Schule":"Schule bearbeiten"])]
-    .concat(field("Name der Schule *","name",inp("name")))
-    .concat(field("Adresse (erscheint im Brief)","address",h("textarea",{style:"min-height:64px"},[s.address||""]),"Eine Zeile pro Adresszeile, z. B. Strasse, PLZ Ort, Bali, Indonesia"))
-    .concat([h("div",{class:"two"},[h("div",{},field("Kontaktperson","contactName",inp("contactName"))),h("div",{},field("Anrede","salutation",sel("salutation",{team:"Team / unbekannt",ms:"Frau / Ibu / Ms",mr:"Herr / Bapak / Mr"})))])])
-    .concat(field("E-Mail der Schule","contactEmail",inp("contactEmail","email")))
-    .concat(field("Sprache der Seite und des Briefs","lang",sel("lang",LN)))
-    .concat(field("Persönlicher Absatz (erscheint auf der Seite und im Brief)","note",h("textarea",{},[s.note||""]),"In der oben gewählten Sprache schreiben. Zum Beispiel, was dich genau an dieser Schule begeistert."))
-    .concat(field("Status","status",sel("status",STATUS)))
-    .concat(field("Interne Notiz (nur für dich)","internal",h("textarea",{style:"min-height:60px"},[s.internal||""])))
+  var form=h("form",{method:"dialog"},[h("h2",{},[isP?(isNew?"Neue Person":"Person bearbeiten"):(isNew?"Neue Schule":"Schule bearbeiten")])]
+    .concat(F(isP?"Name der Person *":"Name der Schule *","name",inp("name")))
+    .concat(F("Adresse (erscheint im Brief)","address",h("textarea",{style:"min-height:64px"},[s.address||""]),"Eine Zeile pro Adresszeile, z. B. Strasse, PLZ Ort, Bali, Indonesia"))
+    .concat(isP?[]:[h("div",{class:"two"},[h("div",{},field("Kontaktperson","contactName",inp("contactName"))),h("div",{},field("Anrede","salutation",sel("salutation",{team:"Team / unbekannt",ms:"Frau / Ibu / Ms",mr:"Herr / Bapak / Mr"})))])])
+    .concat(F("E-Mail der Schule","contactEmail",inp("contactEmail","email")))
+    .concat(F("Sprache der Seite und des Briefs","lang",sel("lang",LN)))
+    .concat(F("Persönlicher Absatz (erscheint auf der Seite und im Brief)","note",h("textarea",{},[s.note||""]),"In der oben gewählten Sprache schreiben. Zum Beispiel, was dich genau an dieser Schule begeistert."))
+    .concat(F("Status","status",sel("status",STATUS)))
+    .concat(F(isP?"Notiz (z. B. wie du die Person kennst)":"Interne Notiz (nur für dich)","internal",h("textarea",{style:"min-height:60px"},[s.internal||""])))
     .concat([h("div",{class:"err",id:"ferr"}),h("div",{class:"row"},[
       h("button",{class:"btn",type:"button",onclick:function(){
-        var b={}; Object.keys(f).forEach(function(k){ b[k]=f[k].value; });
+        var b={kind:isP?"person":"school"}; Object.keys(f).forEach(function(k){ b[k]=f[k].value; });
         (isNew?api("POST","/api/schools",b):api("PUT","/api/schools/"+s.id,b)).then(function(r){ dlg.close(); dlg.remove(); if(isNew) OPEN[r.id]=false; return load().then(function(){ if(isNew) copy(link(r),"Gespeichert, Link kopiert"); else toast("Gespeichert"); }); }).catch(function(e){ document.getElementById("ferr").textContent=e.message; });
       }},["Speichern"]),
       h("button",{class:"btn line",type:"button",onclick:function(){ dlg.close(); dlg.remove(); }},["Abbrechen"]),
