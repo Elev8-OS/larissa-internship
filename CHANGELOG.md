@@ -5,9 +5,10 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Korrektur Maps-Import: Es werden nur noch Standorte in Indonesien akzeptiert. Zuvor konnte der Link falsche Koordinaten (z. B. Kalifornien) und eine falsche Adresse liefern.
+- Maps-Import versteht jetzt Links, die nur Name und Adresse enthalten (z. B. «Cornerstone College Canggu»): Der Standort wird über OpenStreetMap gesucht, die Adresse kommt direkt aus dem Link.
+- `b3f24ca` Korrektur Maps-Import: Es werden nur noch Standorte in Indonesien akzeptiert. Zuvor konnte der Link falsche Koordinaten (z. B. Kalifornien) und eine falsche Adresse liefern.
 - `2f945ce` Maps-Kurzlinks mit mehreren Browserkennungen.
-- Google-Maps-Kurzlinks: Auswertung nochmals verbessert (Anfrage mit mehreren Browserkennungen, Ziel-Link im Seitentext, Fehlermeldung nennt die versuchten Schritte).
+- `2f945ce` Google-Maps-Kurzlinks: Auswertung nochmals verbessert (Anfrage mit mehreren Browserkennungen, Ziel-Link im Seitentext, Fehlermeldung nennt die versuchten Schritte).
 - `bcd5315` Google-Maps-Import robuster: Kurzlinks werden über mehrere Weiterleitungen und notfalls aus der Seite selbst ausgelesen, Koordinaten lassen sich direkt einfügen, Fehlermeldung zeigt, wo der Link endete.
 - `e6ef82a` Duplikat-Prüfung beim Anlegen einer Schule (gleicher Name oder Standort unter 150 m). Warnung schon beim Maps-Link, beim Speichern Rückfrage «Trotzdem anlegen?».
 - `ad7077a` Changelog bereinigt.
