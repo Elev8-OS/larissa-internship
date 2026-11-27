@@ -5,9 +5,9 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Korrektur: Im Teilen-Register stand «Noch nicht geöffnet» doppelt. Der rote Hinweis erscheint jetzt nur noch als «Nachfassen fällig», wenn seit 7+ Tagen nichts passiert ist.
-- Korrektur: Schaltflächen «Backup» und «Abmelden» im Kopfbereich überlagerten sich auf dem Handy.
-- Drag & Drop: Schule am Griff ⠿ ziehen, links erscheinen Blasen für Priorität und Status, loslassen setzt den Wert. Neue Filter (Suche, Status, Priorität, Aktivität, Kontakt, Nachfassen fällig) und dieser Changelog als eigener Reiter.
+- `e5e5352` Korrektur: Im Teilen-Register stand «Noch nicht geöffnet» doppelt. Der rote Hinweis erscheint jetzt nur noch als «Nachfassen fällig», wenn seit 7+ Tagen nichts passiert ist.
+- `fe511ce` Korrektur: Schaltflächen «Backup» und «Abmelden» im Kopfbereich überlagerten sich auf dem Handy.
+- `fec2b66` Drag & Drop: Schule am Griff ⠿ ziehen, links erscheinen Blasen für Priorität und Status, loslassen setzt den Wert. Neue Filter (Suche, Status, Priorität, Aktivität, Kontakt, Nachfassen fällig) und dieser Changelog als eigener Reiter.
 - `07fadf4` 22 weitere Bali-Schulen vorerfasst (insgesamt 29), Priorität 1 bis 3 mit Sortierung und Filter.
 - `63b3981` WhatsApp-Nummern bei den Schulen. «Nachfassen» öffnet direkt den Chat.
 - `e61bffe` Teilen-Register: WhatsApp-Nummer der Person, direkter Chat-Link.
