@@ -183,6 +183,7 @@ async function api(req, res, url) {
       const cm = /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(u);
       if (cm) {
         const lat = Number(cm[1]), lng = Number(cm[2]);
+        if (!geo.inID(lat, lng)) throw new Error("Die Koordinaten liegen nicht in Indonesien. Reihenfolge: Breite, Länge, z. B. -8.65, 115.14");
         const dup0 = store.findDuplicate({ name: "", lat, lng });
         let address0 = "", name0 = "";
         try { const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=" + lat + "&lon=" + lng, { headers: { "User-Agent": "larissa-internship-admin/1.0" }, signal: AbortSignal.timeout(6000) }); const j = await r.json(); address0 = j.display_name || ""; name0 = j.name || ""; } catch (e) {}
@@ -193,6 +194,7 @@ async function api(req, res, url) {
       if (!okHost(u)) throw new Error("Das ist kein Google-Maps-Link");
       const found = await geo.resolveMaps(u, okHost);
       if (!found.lat) console.error("maps lookup failed:", found.trail);
+      if (found.lat && !geo.inID(found.lat, found.lng)) { found.lat = null; }
       if (!found.lat) throw new Error("Kein Standort im Link gefunden (Ende: " + found.trail + "). Tipp: Koordinaten wie «-8.65, 115.14» oder den langen Link aus dem Browser einfügen.");
       let address = "";
       try {
