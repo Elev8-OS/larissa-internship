@@ -51,6 +51,12 @@ nav{position:sticky;top:0;z-index:30;background:rgba(15,34,25,.95);backdrop-filt
 nav .wrap{display:flex;align-items:center;justify-content:space-between;height:56px;gap:14px}
 .brand{font-family:var(--display);font-weight:800;color:var(--paper);text-decoration:none;font-size:18px;white-space:nowrap}
 .brand span{color:var(--sun)}
+.brand{display:inline-flex;align-items:center}
+.brand img{margin-right:10px;width:32px;height:32px;border-radius:50%;box-shadow:0 0 0 2px var(--paddy)}
+.cthead{display:flex;gap:20px;align-items:center;margin-bottom:6px}
+.cthead img{width:104px;height:104px;border-radius:50%;box-shadow:0 0 0 4px var(--paddy);flex:none}
+.cthead .eyebrow,.cthead h2{margin-top:0}
+@media(max-width:600px){.cthead img{width:78px;height:78px}}
 .links{display:none;gap:22px;flex:1;margin-left:18px}
 @media(min-width:820px){.links{display:flex}}
 .links a{color:#D6E2CF;text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
@@ -229,7 +235,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 
 <nav aria-label="Main">
   <div class="wrap">
-    <a class="brand" href="#top">Larissa Wyss<span>.</span></a>
+    <a class="brand" href="#top"><img src="/media/larissa.png" alt="" width="32" height="32">Larissa Wyss<span>.</span></a>
     <div class="links">
       <a href="#why" data-i18n="nav_why"></a>
       <a href="#bali" data-i18n="nav_bali"></a>
@@ -407,8 +413,7 @@ footer ul{padding-left:18px;margin:8px 0 0}
 
 <section id="contact" class="contact">
   <div class="wrap">
-    <div class="eyebrow" data-i18n="ct_eye"></div>
-    <h2 data-i18n="ct_h"></h2>
+    <div class="cthead"><img src="/media/larissa.png" alt="Larissa Wyss" width="104" height="104" loading="lazy"><div><div class="eyebrow" data-i18n="ct_eye"></div><h2 data-i18n="ct_h"></h2></div></div>
     <p data-i18n="ct_p"></p>
     <div class="reach">
       <a class="btn sun" data-wa href="https://wa.me/41765985541" data-i18n="cta1"></a>
