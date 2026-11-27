@@ -5,7 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Maps-Import: zusätzliche Standortsuche (OpenStreetMap-Varianten und Photon). Wird kein Standort gefunden, werden Name und Adresse trotzdem übernommen.
+- Korrektur: Adress-Aufbereitung der Standortsuche schnitt «Kabupaten» falsch ab.
+- `c0ba8bc` Maps-Import: zusätzliche Standortsuche (OpenStreetMap-Varianten und Photon). Wird kein Standort gefunden, werden Name und Adresse trotzdem übernommen.
 - `f480a44` Maps-Import versteht jetzt Links, die nur Name und Adresse enthalten (z. B. «Cornerstone College Canggu»): Der Standort wird über OpenStreetMap gesucht, die Adresse kommt direkt aus dem Link.
 - `b3f24ca` Korrektur Maps-Import: Es werden nur noch Standorte in Indonesien akzeptiert. Zuvor konnte der Link falsche Koordinaten (z. B. Kalifornien) und eine falsche Adresse liefern.
 - `2f945ce` Maps-Kurzlinks mit mehreren Browserkennungen.
