@@ -1,27 +1,69 @@
-// Minimal static server, no dependencies. Railway provides PORT.
+// Minimal static server, no dependencies. Serves index.html and /media with Range support (needed for video on Safari).
 const http = require("http");
 const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 3000;
-const FILE = path.join(__dirname, "index.html");
+const ROOT = __dirname;
+const TYPES = {
+  ".html": "text/html; charset=utf-8",
+  ".mp4": "video/mp4",
+  ".jpg": "image/jpeg",
+  ".png": "image/png",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+};
 
 http
   .createServer((req, res) => {
-    if (req.url === "/health") {
+    const url = decodeURIComponent((req.url || "/").split("?")[0]);
+    if (url === "/health") {
       res.writeHead(200, { "Content-Type": "text/plain" });
       return res.end("ok");
     }
-    fs.readFile(FILE, (err, data) => {
-      if (err) {
-        res.writeHead(500, { "Content-Type": "text/plain" });
-        return res.end("Server error");
+    let rel = path.posix.normalize(url === "/" ? "/index.html" : url);
+    if (rel !== "/index.html" && !rel.startsWith("/media/")) {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      return res.end("Not found");
+    }
+    const file = path.join(ROOT, path.normalize(rel));
+    if (!file.startsWith(ROOT)) {
+      res.writeHead(403);
+      return res.end();
+    }
+    fs.stat(file, (err, st) => {
+      if (err || !st.isFile()) {
+        res.writeHead(404, { "Content-Type": "text/plain" });
+        return res.end("Not found");
+      }
+      const type = TYPES[path.extname(file).toLowerCase()] || "application/octet-stream";
+      const cache = rel === "/index.html" ? "public, max-age=300" : "public, max-age=86400";
+      const range = req.headers.range;
+      if (range) {
+        const m = /bytes=(\d*)-(\d*)/.exec(range);
+        let start = m && m[1] ? parseInt(m[1], 10) : 0;
+        let end = m && m[2] ? parseInt(m[2], 10) : st.size - 1;
+        if (isNaN(start) || isNaN(end) || start > end || start >= st.size) {
+          res.writeHead(416, { "Content-Range": "bytes */" + st.size });
+          return res.end();
+        }
+        end = Math.min(end, st.size - 1);
+        res.writeHead(206, {
+          "Content-Type": type,
+          "Content-Range": "bytes " + start + "-" + end + "/" + st.size,
+          "Accept-Ranges": "bytes",
+          "Content-Length": end - start + 1,
+          "Cache-Control": cache,
+        });
+        return fs.createReadStream(file, { start, end }).pipe(res);
       }
       res.writeHead(200, {
-        "Content-Type": "text/html; charset=utf-8",
-        "Cache-Control": "public, max-age=300",
+        "Content-Type": type,
+        "Content-Length": st.size,
+        "Accept-Ranges": "bytes",
+        "Cache-Control": cache,
       });
-      res.end(data);
+      fs.createReadStream(file).pipe(res);
     });
   })
   .listen(PORT, "0.0.0.0", () => console.log("Listening on " + PORT));
