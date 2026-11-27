@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const store = require("./lib/store");
+const geo = require("./lib/geo");
 const { buildLetter } = require("./lib/letter");
 
 const PORT = process.env.PORT || 3000;
@@ -13,7 +14,7 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
 const SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".mp4": "video/mp4", ".jpg": "image/jpeg", ".png": "image/png",
-  ".svg": "image/svg+xml", ".ico": "image/x-icon", ".pdf": "application/pdf",
+  ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml", ".ico": "image/x-icon", ".pdf": "application/pdf",
   ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 };
 const LANGS = ["en", "de", "id"];
@@ -162,7 +163,7 @@ async function api(req, res, url) {
 
   if (p === "/api/schools" && m === "GET") {
     const st = store.stats();
-    return json(res, 200, { schools: store.listSchools().map((s) => Object.assign({}, s, { stats: st[s.token] || null })), general: st[""] || null, origin: origin(req) });
+    return json(res, 200, { checklist: store.getChecklist(), schools: store.listSchools().map((s) => Object.assign({}, s, { stats: st[s.token] || null })), general: st[""] || null, origin: origin(req) });
   }
   if (p === "/api/schools" && m === "POST") {
     try { return json(res, 200, store.createSchool(JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
@@ -172,6 +173,34 @@ async function api(req, res, url) {
     try { return json(res, 200, store.updateSchool(mm[1], JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
   }
   if (mm && m === "DELETE") return json(res, store.deleteSchool(mm[1]) ? 200 : 404, { ok: true });
+  if (p === "/api/checklist" && m === "PUT") {
+    try { return json(res, 200, store.setChecklist(JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
+  }
+  if (p === "/api/maps" && m === "POST") {
+    try {
+      const b = JSON.parse(await readBody(req, 2048));
+      let u = String(b.url || "").trim();
+      if (!/^https?:\/\//i.test(u)) throw new Error("Bitte einen Google-Maps-Link einfügen");
+      const okHost = (x) => /(^|\.)(google\.[a-z.]+|goo\.gl|maps\.app\.goo\.gl)$/i.test(new URL(x).hostname);
+      if (!okHost(u)) throw new Error("Das ist kein Google-Maps-Link");
+      let found = geo.parseMaps(u);
+      for (let i = 0; i < 5 && (!found.lat || !found.name); i++) {
+        const r = await fetch(u, { redirect: "manual", headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) });
+        const loc = r.headers.get("location");
+        if (!loc) break;
+        u = new URL(loc, u).toString();
+        if (!okHost(u)) break;
+        found = geo.parseMaps(u);
+      }
+      if (!found.lat) throw new Error("Im Link steht kein Ort. Öffne die Schule in Google Maps, tippe auf Teilen und kopiere den Link.");
+      let address = "";
+      try {
+        const r = await fetch("https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&lat=" + found.lat + "&lon=" + found.lng, { headers: { "User-Agent": "larissa-internship-admin/1.0" }, signal: AbortSignal.timeout(6000) });
+        const j = await r.json(); address = j.display_name || "";
+      } catch (e) {}
+      return json(res, 200, Object.assign({ address }, found, geo.fromHome(found.lat, found.lng)));
+    } catch (e) { return json(res, 400, { error: e.message }); }
+  }
   if (p === "/api/changelog" && m === "GET") {
     if (!isAdmin(req)) return json(res, 401, { error: "Nicht angemeldet" });
     let text = "";
@@ -203,6 +232,11 @@ http.createServer(async (req, res) => {
     const dm = /^\/d\/([a-z0-9-]{1,40})\/(cv|letter)\/(en|de|id)$/.exec(pathname);
     if (dm) return download(req, res, [dm[1], dm[2], dm[3]], url.searchParams);
     const rel = path.posix.normalize(pathname);
+    if (rel.startsWith("/vendor/leaflet/")) {
+      const file = path.join(ROOT, path.normalize(rel));
+      if (!file.startsWith(path.join(ROOT, "vendor", "leaflet"))) { res.writeHead(403); return res.end(); }
+      return sendFile(req, res, file, "public, max-age=86400");
+    }
     if (rel.startsWith("/media/")) {
       const file = path.join(ROOT, path.normalize(rel));
       if (!file.startsWith(path.join(ROOT, "media"))) { res.writeHead(403); return res.end(); }

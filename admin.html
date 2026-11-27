@@ -56,6 +56,20 @@ body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
 .nt.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .np{border:0;background:transparent;font-size:17px;cursor:pointer;padding:0 4px;color:var(--muted)}
 .ne{min-height:90px}
+.xt{margin:6px 0}.tgs{margin:6px 0}
+.tg{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;color:var(--muted)}
+.tg.on{background:#E3F0D2;border-color:var(--paddy);color:var(--moss)}
+.appt{display:grid;grid-template-columns:150px 1fr;gap:8px;margin:6px 0}.appt input{padding:7px 10px;font-size:14px}
+select.rs{margin:0 0 6px;border:1.5px solid #E7B4AC;background:#FDF1EF;width:100%;max-width:320px}
+.sel{width:20px;height:20px;margin:0 8px 0 0;vertical-align:middle}
+.qbar{position:sticky;bottom:10px;z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ink);color:#fff;padding:10px 12px;border-radius:16px;margin-top:12px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.qbar span{font-weight:800;flex:1;min-width:110px}
+.mini{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border-top:1px dashed var(--line);padding:10px 0}
+.mini .mi{flex:1;min-width:200px}
+.map{height:65vh;min-height:360px;border-radius:16px;border:1px solid var(--line);z-index:1}
+.ck{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px dashed var(--line);margin:0;cursor:pointer;font-size:15px;color:var(--ink)}
+.ck input{width:22px;height:22px;margin:2px 0 0;flex:none}.ck.done b{text-decoration:line-through;color:var(--muted)}
+.ck span{flex:1}.loglist{max-height:240px;overflow:auto;margin:8px 0}.le{font-size:14px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .filters{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
 .filters>input{margin-bottom:10px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:6px}
@@ -143,9 +157,9 @@ function login(err){
 function load(){ return api("GET","/api/schools").then(function(d){ DATA=d; render(); }).catch(function(e){ if(e.status===401) login(); else app.replaceChildren(h("div",{class:"wrap"},["Fehler: "+e.message])); }); }
 function heat(s){ return s.stats?s.stats.heat:0; }
 var SO="prio";
-var TAB="school", F={q:"",st:"",pr:"",ac:"",ct:"",di:"",ag:"",due:false};
+var TAB="today", SEL={}, SELMODE=false, F={q:"",st:"",pr:"",ac:"",ct:"",di:"",ag:"",due:false};
 var DAY=864e5;
-function due(s){ return s.status==="sent" && Date.now()-(s.statusAt||s.created)>7*DAY; }
+function due(s){ return s.status==="sent" && Date.now()-Math.max(s.statusAt||s.created,s.followAt||0)>7*DAY; }
 function match(s,isP){
   if(F.q){ var hay=(s.name+" "+(s.address||"")+" "+(s.contactEmail||"")+" "+(s.internal||"")).toLowerCase(); if(hay.indexOf(F.q.toLowerCase())<0) return false; }
   if(F.st&&s.status!==F.st) return false;
@@ -160,10 +174,11 @@ function match(s,isP){
   return true;
 }
 function ageTxt(s){ if(!s.ageMax) return ""; var f=function(n){ return String(n).replace(".",","); }; return f(s.ageMin)+"–"+f(s.ageMax)+" J."; }
-var SORTS=[["prio","Priorität (Standard)"],["dist","Distanz: nächste zuerst"],["age","Alter: jüngste Kinder zuerst"],["agemax","Alter: breitestes Spektrum zuerst"],["act","Aktivität: meist gelesen zuerst"],["due","Nachfassen: am längsten wartend"],["new","Zuletzt hinzugefügt"],["name","Name A–Z"]];
+var SORTS=[["prio","Priorität (Standard)"],["score","Score: bester zuerst"],["dist","Distanz: nächste zuerst"],["age","Alter: jüngste Kinder zuerst"],["agemax","Alter: breitestes Spektrum zuerst"],["act","Aktivität: meist gelesen zuerst"],["due","Nachfassen: am längsten wartend"],["new","Zuletzt hinzugefügt"],["name","Name A–Z"]];
 function sortFn(a,b){
   var d=0, big=1e9;
-  if(SO==="dist") d=(a.distKm||big)-(b.distKm||big);
+  if(SO==="score") d=score(b)-score(a);
+  else if(SO==="dist") d=(a.distKm||big)-(b.distKm||big);
   else if(SO==="age") d=((a.ageMax?a.ageMin:big)-(b.ageMax?b.ageMin:big))||((a.ageMax||big)-(b.ageMax||big));
   else if(SO==="agemax") d=((b.ageMax?b.ageMax-b.ageMin:-1)-(a.ageMax?a.ageMax-a.ageMin:-1));
   else if(SO==="act") d=heat(b)-heat(a)||(((b.stats&&b.stats.visits)||0)-((a.stats&&a.stats.visits)||0));
@@ -174,6 +189,9 @@ function sortFn(a,b){
   var pa=a.priority||9,pb=b.priority||9; return (pa-pb)||(heat(b)-heat(a))||(((b.stats&&b.stats.last)||b.created)-((a.stats&&a.stats.last)||a.created)); }
 function render(){
   if(TAB==="log") return renderLog();
+  if(TAB==="today") return renderToday();
+  if(TAB==="map") return renderMap();
+  if(TAB==="check") return renderCheck();
   var isP=TAB==="person";
   var base=DATA.schools.filter(function(x){ return (x.kind==="person")===isP; });
   var opened=0,wa=0,follow=0,visits=0;
@@ -187,10 +205,10 @@ function render(){
   var cards=h("div",{class:"cards"},[
     card(base.length,isP?"Personen im Register":"Schulen erfasst"),card(opened,"Link geöffnet"),card(visits,"Öffnungen gesamt"),card(wa,"Klicks auf WhatsApp/E-Mail"),card(ndue,"Nachfassen fällig (7+ Tage)"),
     card(g?g.visits:0,"Aufrufe der allgemeinen Seite")]);
-  var listBox=h("div",{});
+  var vis=[], listBox=h("div",{});
   var count=h("div",{class:"sub",style:"margin:0 0 10px"});
   function fill(){
-    var list=base.filter(function(s){ return match(s,isP); }).sort(sortFn);
+    var list=base.filter(function(s){ return match(s,isP); }).sort(sortFn); vis=list;
     count.textContent=list.length+" von "+base.length+(isP?" Personen":" Schulen")+" angezeigt";
     listBox.replaceChildren.apply(listBox,list.length?list.map(isP?personCard:schoolCard):[h("div",{class:"empty"},[base.length?"Keine Treffer mit diesen Filtern.":(isP?"Noch niemand erfasst. Mit «+ Person» legst du jemanden an, der die Seite weiterverbreiten soll, und bekommst einen eigenen Link zum Teilen.":"Noch keine Schule erfasst. Mit «+ Schule» oben legst du die erste an und bekommst sofort einen eigenen Link.")])]);
   }
@@ -207,11 +225,12 @@ function render(){
     isP?null:selF("ag","Alter der Kinder",[["","Alle"],["0-3","Krippe / Kleinkinder (bis 3)"],["4-6","Kindergarten (4–6)"],["7-12","Primarstufe (7–12)"],["13-18","Oberstufe (13+)"]]),
     selF("ct","Kontakt",[["","Alle"],["mail","Mit E-Mail"],["wa","Nur WhatsApp"],["none","Kein Kontakt"]])]),
     h("div",{class:"row",style:"align-items:center"},[h("label",{class:"chk"},[dueCb," Nachfassen fällig (gesendet vor 7+ Tagen)"]),
-      h("button",{class:"btn sm line",onclick:function(){ F={q:"",st:"",pr:"",ac:"",ct:"",di:"",ag:"",due:false}; render(); }},["Zurücksetzen"])])]);
+      h("button",{class:"btn sm line",onclick:function(){ F={q:"",st:"",pr:"",ac:"",ct:"",di:"",ag:"",due:false}; SO="prio"; render(); }},["Zurücksetzen"]),
+      isP?null:h("button",{class:"btn sm"+(SELMODE?"":" line"),onclick:function(){ SELMODE=!SELMODE; SEL={}; render(); }},[SELMODE?"☑ Auswahl beenden":"☑ Mehrere auswählen"])])]);
   fill();
-  app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,cards,bar,count,listBox])]));
+  app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,cards,bar,count,listBox,SELMODE&&!isP?qbar(function(){ return vis; }):null])]));
 }
-function tabBar(){ return h("div",{class:"row",style:"margin:14px 0"},[["school","Schulen"],["person","Teilen-Register"],["log","Changelog"]].map(function(t){ var n=t[0]==="log"?"":" ("+DATA.schools.filter(function(x){ return (x.kind==="person")===(t[0]==="person"); }).length+")"; return h("button",{class:"btn sm"+(TAB===t[0]?"":" line"),onclick:function(){ TAB=t[0]; render(); }},[t[1]+n]); })); }
+function tabBar(){ return h("div",{class:"row",style:"margin:14px 0"},[["today","Heute"],["school","Schulen"],["person","Teilen-Register"],["map","Karte"],["check","Checkliste"],["log","Changelog"]].map(function(t){ var n=t[0]==="school"||t[0]==="person"?" ("+DATA.schools.filter(function(x){ return (x.kind==="person")===(t[0]==="person"); }).length+")":""; return h("button",{class:"btn sm"+(TAB===t[0]?"":" line"),onclick:function(){ TAB=t[0]; SELMODE=false; SEL={}; render(); }},[t[1]+n]); })); }
 function md(text){
   var out=[], ul=null;
   text.split("\n").forEach(function(l){
@@ -228,6 +247,144 @@ function renderLog(){
   app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabBar(),box])]));
   api("GET","/api/changelog").then(function(d){ box.replaceChildren.apply(box,md(d.text||"Noch keine Einträge.")); }).catch(function(){ box.textContent="Changelog nicht verfügbar."; });
 }
+
+/* ---- v2: score, log, appointments, criteria, batch, today, map, checklist ---- */
+var REASON={"":"Absage-Grund wählen","no_slot":"Kein Platz frei","no_internships":"Nimmt keine Praktikant:innen","wrong_dates":"Zeitraum passt nicht","no_reply":"Keine Antwort mehr","other":"Anderer Grund"};
+function score(s){ var c=s.crit||{}, p={1:30,2:20,3:10}[s.priority]||5, d=!s.distKm?5:s.distKm<=10?20:s.distKm<=20?12:s.distKm<=30?6:2,
+  k=(c.fach?7:0)+(c.atmo?7:0)+(c.mentor?7:0), ct=s.contactEmail?10:(waNum(s)?6:0); return p+d+k+ct+heat(s)*3; }
+function scoreWhy(s){ var c=s.crit||{}, a=[]; a.push(s.priority?"Priorität "+s.priority:"ohne Priorität"); if(s.distKm) a.push(s.distKm+" km"); var k=(c.fach?1:0)+(c.atmo?1:0)+(c.mentor?1:0); if(k) a.push(k+" Kriterien erfüllt"); a.push(s.contactEmail?"E-Mail bekannt":waNum(s)?"WhatsApp bekannt":"kein Kontakt"); return a.join(" · "); }
+function save(s,body,quiet){ return api("PUT","/api/schools/"+s.id,body).then(function(r){ Object.assign(s,r); if(!quiet) return load(); }).catch(function(e){ toast(e.message); }); }
+function logAdd(s,x,extra){ var l=(s.log||[]).concat([{t:Date.now(),x:x}]); return save(s,Object.assign({log:l},extra||{}),true); }
+function followed(s,via){ logAdd(s,"Nachgefasst per "+via,{followAt:Date.now()}).then(function(){ render(); }); }
+function today(){ var d=new Date(); return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2); }
+function dday(ds){ var a=new Date(ds+"T00:00:00"), b=new Date(today()+"T00:00:00"); return Math.round((a-b)/DAY); }
+function dtxt(ds){ var n=dday(ds); return new Date(ds+"T00:00:00").toLocaleDateString("de-CH",{weekday:"short",day:"2-digit",month:"2-digit"})+(n===0?" (heute)":n===1?" (morgen)":n<0?" (vor "+(-n)+" Tg.)":" (in "+n+" Tg.)"); }
+function ics(s){ var d=s.apptDate.replace(/-/g,""), e=new Date(s.apptDate+"T00:00:00"); e.setDate(e.getDate()+1); var en=e.getFullYear()+("0"+(e.getMonth()+1)).slice(-2)+("0"+e.getDate()).slice(-2);
+  var t="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Praktikum Bali//DE\r\nBEGIN:VEVENT\r\nUID:"+s.id+"-"+d+"@praktikum\r\nDTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z\r\nDTSTART;VALUE=DATE:"+d+"\r\nDTEND;VALUE=DATE:"+en+"\r\nSUMMARY:"+("Praktikum Bali: "+s.name+(s.apptNote?" – "+s.apptNote:"")).replace(/[,;]/g," ")+"\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+  var a=h("a",{href:URL.createObjectURL(new Blob([t],{type:"text/calendar"})),download:"termin-"+s.token+".ics"}); document.body.appendChild(a); a.click(); a.remove(); }
+function selBox(s){ var c=h("input",{type:"checkbox",class:"sel",checked:!!SEL[s.id],onchange:function(){ if(c.checked) SEL[s.id]=1; else delete SEL[s.id]; qbarUpd(); }}); return c; }
+function qbarUpd(){ var b=document.getElementById("qbar"); if(b) b.firstChild.textContent=Object.keys(SEL).length+" ausgewählt"; }
+function extras(s){
+  var c=s.crit||{};
+  function tog(k,l){ return h("button",{class:"tg"+(c[k]?" on":""),onclick:function(){ var n=Object.assign({},c); n[k]=!n[k]; save(s,{crit:n}); }},[(c[k]?"✓ ":"")+l]); }
+  var di=h("input",{type:"date",value:s.apptDate||"",onchange:function(){ save(s,{apptDate:di.value}); }});
+  var nt=h("input",{type:"text",placeholder:"Termin (z. B. Video-Call, Schnuppertag)",value:s.apptNote||"",maxlength:120,onchange:function(){ save(s,{apptNote:nt.value}); }});
+  var sub=[h("button",{class:"btn sm line",onclick:function(){ logDlg(s); }},["📒 Protokoll"+((s.log||[]).length?" ("+(s.log||[]).length+")":"")])];
+  if(s.apptDate) sub.push(h("button",{class:"btn sm line",onclick:function(){ ics(s); }},["📅 In Kalender"]));
+  var parts=[h("div",{class:"row tgs"},[tog("fach","Passt zum Fach"),tog("atmo","Gute Atmosphäre"),tog("mentor","Betreuung")]),
+    h("div",{class:"appt"},[di,nt]),h("div",{class:"row"},sub)];
+  if(s.status==="no"){ var r=h("select",{class:"rs",onchange:function(){ save(s,{reason:r.value}); }},Object.keys(REASON).map(function(k){ return h("option",{value:k,selected:k===(s.reason||"")},[REASON[k]]); })); parts.unshift(r); }
+  return h("div",{class:"xt"},parts);
+}
+function logDlg(s){
+  var dlg=h("dialog",{}), list=h("div",{class:"loglist"}), ta=h("textarea",{style:"min-height:60px",placeholder:"Wer, wann, was? Z. B. «Telefon mit Frau X, Besuch am Montag vereinbart»"});
+  function fill(){ var l=(s.log||[]).slice().reverse(); list.replaceChildren.apply(list,l.length?l.map(function(e){ return h("div",{class:"le"},[h("b",{},[when(e.t)])," ",e.x]); }):[h("div",{class:"sub"},["Noch keine Einträge."])]); }
+  fill();
+  var quick=["Mail gesendet","WhatsApp gesendet","Telefon","Besuch","Antwort erhalten"].map(function(q){ return h("button",{type:"button",class:"tg",onclick:function(){ ta.value=(ta.value?ta.value+" ":"")+q+". "; ta.focus(); }},[q]); });
+  var form=h("form",{method:"dialog"},[h("h2",{},["Protokoll: "+s.name]),list,h("label",{},["Neuer Eintrag"]),h("div",{class:"row tgs"},quick),ta,
+    h("div",{class:"row"},[h("button",{class:"btn",type:"button",onclick:function(){ var v=ta.value.trim(); if(!v) return; logAdd(s,v).then(function(){ ta.value=""; fill(); render(); }); }},["Eintrag speichern"]),
+      h("button",{class:"btn line",type:"button",onclick:function(){ dlg.close(); dlg.remove(); }},["Schliessen"])])]);
+  dlg.appendChild(form); document.body.appendChild(dlg); dlg.showModal();
+}
+/* batch queue */
+function queueDlg(list){
+  if(!list.length){ toast("Nichts ausgewählt"); return; }
+  var i=0, dlg=h("dialog",{}), box=h("form",{method:"dialog"}), mark=true;
+  function done(){ dlg.close(); dlg.remove(); SELMODE=false; SEL={}; load(); }
+  function step(){
+    if(i>=list.length) return done();
+    var s=list[i], hasW=!!waNum(s), hasM=!!s.contactEmail;
+    var cb=h("input",{type:"checkbox",checked:mark,onchange:function(){ mark=cb.checked; }});
+    function sent(via){ if(mark&&s.status==="draft") logAdd(s,"Anfrage per "+via,{status:"sent"}); else logAdd(s,"Anfrage per "+via+" geöffnet"); }
+    box.replaceChildren(h("h2",{},[(i+1)+" von "+list.length+": "+s.name]),
+      h("div",{class:"sub"},[LN[s.lang]+" · "+(s.contactName||"keine Kontaktperson")+(s.distKm?" · "+s.distKm+" km":"")]),
+      h("div",{class:"row",style:"margin:14px 0"},[
+        hasW?h("a",{class:"btn",href:waLink(s,waText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none",onclick:function(){ sent("WhatsApp"); }},["💬 WhatsApp öffnen"]):null,
+        hasM?h("a",{class:"btn",href:mailto(s),style:"text-decoration:none",onclick:function(){ sent("Mail"); }},["✉ Mail öffnen"]):null,
+        !hasW&&!hasM?h("div",{class:"sub"},["Kein Kontakt erfasst. Mit «Überspringen» weiter."]):null]),
+      h("label",{class:"chk"},[cb," Beim Öffnen auf «Gesendet» setzen"]),
+      h("div",{class:"row",style:"margin-top:14px"},[
+        h("button",{class:"btn",type:"button",onclick:function(){ i++; step(); }},[i+1<list.length?"Weiter →":"Fertig"]),
+        h("button",{class:"btn line",type:"button",onclick:function(){ i++; step(); }},["Überspringen"]),
+        h("button",{class:"btn line",type:"button",onclick:done},["Abbrechen"])]));
+  }
+  dlg.appendChild(box); document.body.appendChild(dlg); dlg.showModal(); step();
+}
+function qbar(getList){
+  return h("div",{id:"qbar",class:"qbar"},[h("span",{},[Object.keys(SEL).length+" ausgewählt"]),
+    h("button",{class:"btn sm line",onclick:function(){ getList().forEach(function(s){ SEL[s.id]=1; }); render(); }},["Alle sichtbaren"]),
+    h("button",{class:"btn sm",onclick:function(){ queueDlg(DATA.schools.filter(function(s){ return SEL[s.id]; }).sort(sortFn)); }},["Nacheinander senden"]),
+    h("button",{class:"btn sm line",onclick:function(){ SELMODE=false; SEL={}; render(); }},["✕"])]);
+}
+/* shared header */
+function topHead(addBtn){ return h("header",{},[h("div",{class:"wrap"},[h("h1",{},["Praktikum Bali"]),addBtn||null,
+  h("a",{class:"btn ghost",href:"/api/export"},["Backup"]),
+  h("button",{class:"btn ghost",onclick:function(){ api("POST","/api/logout",{}).then(function(){ login(); }); }},["Abmelden"])])]); }
+function sect(title,hint,kids){ return h("div",{class:"school"},[h("h3",{},[title]),hint?h("div",{class:"sub",style:"margin:2px 0 8px"},[hint]):null].concat(kids)); }
+function miniRow(s,info,btns){ return h("div",{class:"mini"},[h("div",{class:"mi"},[h("b",{},[(s.priority?"P"+s.priority+" · ":"")+s.name]),h("div",{class:"sub"},[info])]),h("div",{class:"row",style:"margin:0"},btns)]); }
+function renderToday(){
+  var S=DATA.schools.filter(function(x){ return x.kind!=="person"; }), now=Date.now(), t0=today();
+  var fu=S.filter(function(s){ return due(s)||(s.apptDate&&s.apptDate<=t0&&s.status!=="yes"&&s.status!=="no"&&false); }).sort(sortFn);
+  var ap=S.filter(function(s){ return s.apptDate&&dday(s.apptDate)>=-3&&dday(s.apptDate)<=30; }).sort(function(a,b){ return a.apptDate<b.apptDate?-1:1; });
+  var nx=S.filter(function(s){ return s.status==="draft"; }).sort(function(a,b){ return score(b)-score(a); }).slice(0,5);
+  var wk=now-7*DAY, cnt={sent:0,replied:0,yes:0,no:0,fu:0,open:0};
+  S.forEach(function(s){ (s.log||[]).forEach(function(e){ if(e.t<wk) return; if(e.x==="Status: Gesendet") cnt.sent++; else if(e.x==="Status: Antwort erhalten") cnt.replied++; else if(e.x==="Status: Zusage") cnt.yes++; else if(e.x==="Status: Absage") cnt.no++; else if(/^Nachgefasst/.test(e.x)) cnt.fu++; }); if(s.stats&&s.stats.last>wk) cnt.open++; });
+  var tot={sent:0,replied:0,yes:0,no:0}; S.forEach(function(s){ if(s.status!=="draft") tot.sent++; if(s.status==="replied") tot.replied++; if(s.status==="yes") tot.yes++; if(s.status==="no") tot.no++; });
+  var rs={}; S.forEach(function(s){ if(s.status==="no"&&s.reason) rs[s.reason]=(rs[s.reason]||0)+1; });
+  var rtxt=Object.keys(rs).map(function(k){ return REASON[k]+": "+rs[k]; }).join(", ");
+  var mailBody="Wochenrückblick Praktikum Bali\n\nDiese Woche: "+cnt.sent+" Anfragen gesendet, "+cnt.fu+" nachgefasst, "+cnt.replied+" Antworten, "+cnt.yes+" Zusagen, "+cnt.no+" Absagen. "+cnt.open+" Schulen haben die Seite geöffnet.\nInsgesamt: "+tot.sent+" von "+S.length+" Schulen angeschrieben.\n\nFällig zum Nachfassen: "+(fu.map(function(s){ return s.name; }).join(", ")||"nichts")+"\nAls Nächstes anschreiben: "+(nx.map(function(s){ return s.name; }).join(", ")||"nichts");
+  var fuKids=fu.length?fu.map(function(s){ var dd=Math.round((now-Math.max(s.statusAt||s.created,s.followAt||0))/DAY); return miniRow(s,"Seit "+dd+" Tagen ohne Antwort"+(s.distKm?" · "+s.distKm+" km":""),[
+    waNum(s)?h("a",{class:"btn sm",href:waLink(s,followText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none",onclick:function(){ followed(s,"WhatsApp"); }},["💬 Nachfassen"]):null,
+    s.contactEmail?h("a",{class:"btn sm",href:mailto(s),style:"text-decoration:none",onclick:function(){ followed(s,"Mail"); }},["✉ Mail"]):null,
+    h("button",{class:"btn sm line",onclick:function(){ followed(s,"Telefon/anders"); }},["✓ Erledigt"])]); }):[h("div",{class:"sub"},["Alles im grünen Bereich. Nachfassen wird nach 7 Tagen ohne Antwort fällig."])];
+  var apKids=ap.length?ap.map(function(s){ return miniRow(s,dtxt(s.apptDate)+(s.apptNote?" · "+s.apptNote:""),[h("button",{class:"btn sm line",onclick:function(){ ics(s); }},["📅 Kalender"])]); }):[h("div",{class:"sub"},["Keine Termine. In der Schulkarte unter «Termin» ein Datum eintragen."])];
+  var nxKids=nx.length?nx.map(function(s){ return miniRow(s,"Score "+score(s)+" · "+scoreWhy(s),[h("button",{class:"btn sm",onclick:function(){ queueDlg([s]); }},["Anfrage senden"])]); }).concat([h("button",{class:"btn sm line",style:"margin-top:8px",onclick:function(){ queueDlg(nx); }},["Alle "+nx.length+" nacheinander senden"])]):[h("div",{class:"sub"},["Alle Schulen sind angeschrieben."])];
+  var big=h("div",{class:"cards"},[card(tot.sent,"Angeschrieben"),card(tot.replied,"Antworten"),card(tot.yes,"Zusagen"),card(tot.no,"Absagen")]);
+  app.replaceChildren(topHead(),h("main",{},[h("div",{class:"wrap"},[tabBar(),big,
+    sect("Heute nachfassen ("+fu.length+")","Gesendet vor mehr als 7 Tagen, noch keine Antwort.",fuKids),
+    sect("Termine ("+ap.length+")","Die nächsten 30 Tage.",apKids),
+    sect("Als Nächstes anschreiben","Beste Entwürfe nach Score (Priorität, Distanz, Kriterien, Kontakt).",nxKids),
+    sect("Wochenrückblick","Letzte 7 Tage",[h("div",{class:"stats"},[h("span",{},[h("b",{},[String(cnt.sent)])," gesendet"]),h("span",{},[h("b",{},[String(cnt.fu)])," nachgefasst"]),h("span",{},[h("b",{},[String(cnt.replied)])," Antworten"]),h("span",{},[h("b",{},[String(cnt.yes)])," Zusagen"]),h("span",{},[h("b",{},[String(cnt.no)])," Absagen"]),h("span",{},[h("b",{},[String(cnt.open)])," Schulen haben die Seite geöffnet"])]),
+      rtxt?h("div",{class:"sub"},["Absage-Gründe: "+rtxt]):null,
+      h("div",{class:"row"},[h("a",{class:"btn sm line",href:"mailto:?subject="+encodeURIComponent("Wochenrückblick Praktikum Bali")+"&body="+encodeURIComponent(mailBody),style:"text-decoration:none"},["✉ Rückblick per Mail senden"])])])])]));
+}
+/* map */
+var LEAF=null;
+function loadLeaflet(cb){ if(window.L) return cb(); if(LEAF) return LEAF.push(cb); LEAF=[cb]; var l=document.createElement("link"); l.rel="stylesheet"; l.href="/vendor/leaflet/leaflet.css"; document.head.appendChild(l); var sc=document.createElement("script"); sc.src="/vendor/leaflet/leaflet.js"; sc.onload=function(){ var q=LEAF; LEAF=null; q.forEach(function(f){ f(); }); }; sc.onerror=function(){ toast("Karte konnte nicht geladen werden"); }; document.head.appendChild(sc); }
+var HOMEPT=[-8.649273,115.123774], PCOL={0:"#8A9A8F",1:"#17503A",2:"#6FA83A",3:"#F2A93B"};
+function renderMap(){
+  var list=DATA.schools.filter(function(s){ return s.kind!=="person"&&s.lat&&match(s,false); });
+  var mapEl=h("div",{id:"map",class:"map"}), missing=DATA.schools.filter(function(s){ return s.kind!=="person"&&!s.lat; }).length;
+  app.replaceChildren(topHead(),h("main",{},[h("div",{class:"wrap"},[tabBar(),
+    h("div",{class:"sub",style:"margin-bottom:8px"},[list.length+" Schulen auf der Karte. Es gelten die Filter aus «Schulen». Farbe = Priorität (dunkelgrün 1, hellgrün 2, orange 3, grau ohne)."+(missing?" "+missing+" ohne Standort.":"")]),mapEl])]));
+  loadLeaflet(function(){
+    var m=L.map(mapEl).setView(HOMEPT,11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,attribution:"© OpenStreetMap"}).addTo(m);
+    var pts=[HOMEPT];
+    L.marker(HOMEPT).addTo(m).bindPopup("<b>The R Apartments</b><br>Pererenan (Start)");
+    list.forEach(function(s){ var mk=L.circleMarker([s.lat,s.lng],{radius:s.priority===1?11:9,color:"#fff",weight:2,fillColor:PCOL[s.priority||0],fillOpacity:.95}).addTo(m);
+      var pop=document.createElement("div"); pop.innerHTML="<b></b><br><span></span>"; pop.firstChild.textContent=(s.priority?"P"+s.priority+" · ":"")+s.name; pop.lastChild.textContent=STATUS[s.status]+(s.distKm?" · "+s.distKm+" km, ca. "+s.distMin+" Min.":"")+" · Score "+score(s);
+      var b=document.createElement("a"); b.href="#"; b.textContent="Zur Karte der Schule"; b.style.display="block"; b.style.marginTop="6px"; b.onclick=function(e){ e.preventDefault(); TAB="school"; F.q=s.name; render(); }; pop.appendChild(b);
+      mk.bindPopup(pop); pts.push([s.lat,s.lng]); });
+    if(pts.length>1) m.fitBounds(pts,{padding:[24,24]});
+  });
+}
+/* checklist */
+var CHECK=[["pass","Reisepass prüfen","Noch mindestens 6 Monate über die Rückreise hinaus gültig?"],["phsg","Praktikum mit der PHSG absprechen","Bewilligung, Praktikumsbestätigung, Ansprechperson und Berichtspflichten klären."],["confirm","Schriftliche Zusage der Schule","Mit Daten, Ansprechperson, Arbeitszeiten und Hinweis auf Haftung und Versicherung."],["visa","Einreise und Visum für ein Praktikum klären","Ein Praktikum ist nicht dasselbe wie Ferien. Bei der indonesischen Botschaft oder über die Schule nachfragen."],["ins","Versicherungen prüfen","Reise-, Kranken-, Unfall- und Haftpflichtversicherung für Bali und das Praktikum."],["vacc","Impfungen und Reiseapotheke","Rechtzeitig mit Hausarzt oder Reisemedizin besprechen."],["flight","Flug buchen","Ankunft spätestens am 30. Januar 2027, Rückflug nach dem 14. Februar."],["stay","Unterkunft in Schulnähe","Die Distanz in der Schulkarte zeigt, wo es sich lohnt."],["scooter","Roller, Führerschein und Helm","Internationaler Führerschein und Rollerversicherung prüfen."],["money","SIM oder eSIM, Geld","Karte, etwas Bargeld und indonesische Nummer für WhatsApp."],["docs","Unterlagen dabeihaben","CV, Brief, Zeugnisse und Pass-Kopie, digital und gedruckt."],["lesson","Lektionsideen und Gastgeschenk","Zwei, drei kleine Aktivitäten auf Englisch, Deutsch und Indonesisch vorbereiten."],["home","Zuhause organisieren","Arbeit, Wohnung, Post, Abmeldungen und Vertretungen in der Schweiz."]];
+function renderCheck(){
+  var C=DATA.checklist||{done:{},custom:[]}, items=CHECK.map(function(c){ return {id:c[0],t:c[1],d:c[2]}; }).concat((C.custom||[]).map(function(c){ return {id:c.id,t:c.t,d:"",custom:1}; }));
+  var yes=DATA.schools.filter(function(s){ return s.status==="yes"&&s.kind!=="person"; });
+  var n=items.filter(function(i){ return C.done[i.id]; }).length;
+  function put(c){ DATA.checklist=c; return api("PUT","/api/checklist",c).then(function(r){ DATA.checklist=r; render(); }).catch(function(e){ toast(e.message); }); }
+  var rows=items.map(function(i){ var cb=h("input",{type:"checkbox",checked:!!C.done[i.id],onchange:function(){ var d=Object.assign({},C.done); if(cb.checked) d[i.id]=true; else delete d[i.id]; put({done:d,custom:C.custom||[]}); }});
+    return h("label",{class:"ck"+(C.done[i.id]?" done":"")},[cb,h("span",{},[h("b",{},[i.t]),i.d?h("div",{class:"sub"},[i.d]):null]),i.custom?h("button",{type:"button",class:"btn sm danger",onclick:function(e){ e.preventDefault(); put({done:C.done,custom:(C.custom||[]).filter(function(c){ return c.id!==i.id; })}); }},["✕"]):null]); });
+  var add=h("input",{type:"text",placeholder:"Eigener Punkt hinzufügen",maxlength:120});
+  var addForm=h("div",{class:"row",style:"margin-top:12px"},[add,h("button",{class:"btn sm",onclick:function(){ var v=add.value.trim(); if(!v) return; put({done:C.done,custom:(C.custom||[]).concat([{id:"c"+Date.now().toString(36),t:v}])}); }},["Hinzufügen"])]);
+  app.replaceChildren(topHead(),h("main",{},[h("div",{class:"wrap"},[tabBar(),
+    yes.length?h("div",{class:"school h3"},[h("b",{},["🎉 Zusage von "+yes.map(function(s){ return s.name; }).join(", ")]),h("div",{class:"sub"},["Jetzt Schritt für Schritt abhaken."])]):h("div",{class:"sub",style:"margin-bottom:10px"},["Noch keine Zusage. Vieles lässt sich schon vorher vorbereiten."]),
+    h("div",{class:"school"},[h("h3",{},["Checkliste nach der Zusage ("+n+" von "+items.length+")"]),h("div",{class:"bar",style:"grid-template-columns:1fr 38px;margin:8px 0 14px"},[h("div",{},[h("i",{style:"width:"+Math.round(n/items.length*100)+"%"})]),h("span",{},[Math.round(n/items.length*100)+"%"])])].concat(rows).concat([addForm]))])]));
+}
+
 /* ---- drag & drop: grip -> bubbles for priority and status ---- */
 function drag(grip,s,isP){
   grip.addEventListener("pointerdown",function(e){
@@ -268,7 +425,7 @@ function drag(grip,s,isP){
     grip.addEventListener("pointermove",move); grip.addEventListener("pointerup",end); grip.addEventListener("pointercancel",cancel);
   });
 }
-function distLine(s){ if(!s.distKm&&!s.ageMax) return null; return h("div",{class:"dist",title:"Grobe Schätzungen: Roller ab The R Apartments, Pererenan; Altersspanne der Kinder"},[(s.distKm?"🛵 ca. "+s.distKm+" km · ca. "+s.distMin+" Min. ab Pererenan":"")+(s.distKm&&s.ageMax?"  ·  ":"")+(s.ageMax?"🧒 "+ageTxt(s):"")]); }
+function distLine(s){ if(!s.distKm&&!s.ageMax) return null; return h("div",{class:"dist",title:"Grobe Schätzungen: Roller ab The R Apartments, Pererenan; Altersspanne der Kinder"},[(s.distKm?"🛵 ca. "+s.distKm+" km · ca. "+s.distMin+" Min. ab Pererenan":"")+(s.distKm&&s.ageMax?"  ·  ":"")+(s.ageMax?"🧒 "+ageTxt(s):"")+(s.kind!=="person"?"  ·  ⭐ Score "+score(s):"")]); }
 function noteBox(s){
   var box=h("div",{class:"nb"+(s.internal?"":" empty")});
   function show(){
@@ -293,7 +450,7 @@ function schoolCard(s){
   var chips=Object.keys(EV).filter(function(k){ return c[k]; }).map(function(k){ return h("span",{class:"chip"+(HOT[k]?" on":"")},[EV[k]+" ×"+c[k]]); });
   var follow=s.status==="sent"&&t&&t.visits;
   var el=h("div",{class:"school h"+hv},[
-    h("div",{class:"top"},[h("div",{},[h("h3",{},[grip(s,false),(s.priority?"P"+s.priority+" · ":"")+s.name]),h("div",{class:"sub"},[[s.contactName,s.contactEmail,s.phone?"WA "+s.phone:""].filter(Boolean).join(" · ")||"Keine Kontaktperson erfasst",", Sprache: "+LN[s.lang]].join(""))]),
+    h("div",{class:"top"},[h("div",{},[h("h3",{},[SELMODE?selBox(s):null,grip(s,false),(s.priority?"P"+s.priority+" · ":"")+s.name]),h("div",{class:"sub"},[[s.contactName,s.contactEmail,s.phone?"WA "+s.phone:""].filter(Boolean).join(" · ")||"Keine Kontaktperson erfasst",", Sprache: "+LN[s.lang]].join(""))]),
       h("div",{},[h("span",{class:"badge"+(hv>=3?" hot":"")},[HEAT[hv]]),follow?h("span",{class:"badge follow"},["Nachfassen"]):null,
         h("select",{class:"st",onchange:function(ev){ api("PUT","/api/schools/"+s.id,{status:ev.target.value}).then(load); }},Object.keys(STATUS).map(function(k){ return h("option",{value:k,selected:k===s.status},[STATUS[k]]); }))])]),
     t&&t.visits?h("div",{class:"stats"},[
@@ -304,10 +461,11 @@ function schoolCard(s){
     s.note?h("div",{class:"sub"},["Persönlicher Absatz: "+(s.note.length>110?s.note.slice(0,110)+"…":s.note)]):null,
     distLine(s),
     noteBox(s),
+    extras(s),
     h("div",{class:"row"},[
       h("button",{class:"btn sm",onclick:function(){ copy(link(s),"Link kopiert"); }},["Link kopieren"]),
       h("button",{class:"btn sm line",onclick:function(){ copy(waText(s),"WhatsApp-Text kopiert"); }},["WhatsApp-Text"]),
-      h("a",{class:"btn sm",href:waLink(s,followText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none",title:"Nachfassen per WhatsApp"},["💬 Nachfassen"]),
+      h("a",{class:"btn sm",href:waLink(s,followText(s)),target:"_blank",rel:"noopener",style:"text-decoration:none",title:"Nachfassen per WhatsApp",onclick:function(){ followed(s,"WhatsApp"); }},["💬 Nachfassen"]),
       s.contactEmail?h("a",{class:"btn sm",href:mailto(s),style:"text-decoration:none"},["✉ Mail öffnen"]):null,
       h("button",{class:"btn sm line",onclick:function(){ var m=emailText(s); copy(m[0]+"\n\n"+m[1],"E-Mail-Text kopiert"); }},["E-Mail-Text"]),
       h("a",{class:"btn sm line",href:"/d/"+s.token+"/letter/"+s.lang,download:true},["Brief PDF"]),
@@ -360,8 +518,10 @@ function edit(s,kind){
   function inp(key,type){ return h("input",{type:type||"text",value:s[key]||"",maxlength:key==="name"?90:120}); }
   function sel(key,opts){ return h("select",{},Object.keys(opts).map(function(k){ return h("option",{value:k,selected:k===String(s[key])},[opts[k]]); })); }
   function F(label,key,el,hint){ return isP&&!{name:1,phone:1,lang:1,status:1,internal:1,priority:1}[key]?[]:field(label,key,el,hint); }
-  var dlg=h("dialog",{});
+  var dlg=h("dialog",{}), geoVals={}, mlink=h("input",{type:"url",placeholder:"https://maps.app.goo.gl/…"}), mstat=h("div",{class:"hint"});
+  function mapsFetch(){ mstat.textContent="Suche …"; api("POST","/api/maps",{url:mlink.value}).then(function(r){ geoVals={lat:r.lat,lng:r.lng,distKm:r.distKm,distMin:r.distMin}; if(r.name&&!f.name.value) f.name.value=r.name; if(r.address&&!f.address.value) f.address.value=r.address; mstat.textContent="Gefunden: "+(r.name||"Ort")+" · ca. "+r.distKm+" km, ca. "+r.distMin+" Min. mit dem Roller"+(r.address?"":" (Adresse bitte von Hand ergänzen)"); }).catch(function(e){ mstat.textContent=e.message; }); }
   var form=h("form",{method:"dialog"},[h("h2",{},[isP?(isNew?"Neue Person":"Person bearbeiten"):(isNew?"Neue Schule":"Schule bearbeiten")])]
+    .concat(isP?[]:[h("label",{},["Google-Maps-Link (optional)"]),h("div",{class:"row",style:"margin:0"},[mlink,h("button",{class:"btn sm",type:"button",onclick:function(){ mapsFetch(); }},["Daten holen"])]),mstat,h("div",{class:"hint"},["In Google Maps die Schule öffnen, auf Teilen tippen, Link kopieren und hier einfügen. Name, Adresse, Standort, Distanz und Rollerzeit werden ergänzt."])])
     .concat(F(isP?"Name der Person *":"Name der Schule *","name",inp("name")))
     .concat(true?field("WhatsApp-Nummer","phone",inp("phone","tel"),"Mit Landesvorwahl, z. B. +62 812 … (nur Mobilnummern funktionieren mit WhatsApp)"):[])
     .concat(F("Adresse (erscheint im Brief)","address",h("textarea",{style:"min-height:64px"},[s.address||""]),"Eine Zeile pro Adresszeile, z. B. Strasse, PLZ Ort, Bali, Indonesia"))
@@ -373,7 +533,7 @@ function edit(s,kind){
     .concat(F(isP?"Notiz (z. B. wie du die Person kennst)":"Interne Notiz (nur für dich)","internal",h("textarea",{style:"min-height:60px"},[s.internal||""])))
     .concat([h("div",{class:"err",id:"ferr"}),h("div",{class:"row"},[
       h("button",{class:"btn",type:"button",onclick:function(){
-        var b={kind:isP?"person":"school"}; Object.keys(f).forEach(function(k){ b[k]=f[k].value; });
+        var b={kind:isP?"person":"school"}; Object.keys(f).forEach(function(k){ b[k]=f[k].value; }); Object.assign(b,geoVals);
         (isNew?api("POST","/api/schools",b):api("PUT","/api/schools/"+s.id,b)).then(function(r){ dlg.close(); dlg.remove(); if(isNew) OPEN[r.id]=false; return load().then(function(){ if(isNew) copy(link(r),"Gespeichert, Link kopiert"); else toast("Gespeichert"); }); }).catch(function(e){ document.getElementById("ferr").textContent=e.message; });
       }},["Speichern"]),
       h("button",{class:"btn line",type:"button",onclick:function(){ dlg.close(); dlg.remove(); }},["Abbrechen"]),

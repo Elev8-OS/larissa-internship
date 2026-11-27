@@ -13,7 +13,9 @@
     "distKm": 18,
     "distMin": 40,
     "ageMin": 3,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.5667825,
+    "lng": 115.2136014
   },
   {
     "name": "Montessori School Bali",
@@ -29,7 +31,9 @@
     "distKm": 3,
     "distMin": 5,
     "ageMin": 2,
-    "ageMax": 12
+    "ageMax": 12,
+    "lat": -8.6550875,
+    "lng": 115.1397801
   },
   {
     "name": "Bali Island School",
@@ -44,7 +48,9 @@
     "distKm": 20,
     "distMin": 40,
     "ageMin": 3,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.6793212,
+    "lng": 115.2569951
   },
   {
     "name": "The British School Ubud",
@@ -60,7 +66,9 @@
     "distKm": 33,
     "distMin": 70,
     "ageMin": 2,
-    "ageMax": 11
+    "ageMax": 11,
+    "lat": -8.483813,
+    "lng": 115.2684169
   },
   {
     "name": "Sanur Independent School",
@@ -76,7 +84,9 @@
     "distKm": 19,
     "distMin": 45,
     "ageMin": 3,
-    "ageMax": 14
+    "ageMax": 14,
+    "lat": -8.6786881,
+    "lng": 115.2515392
   },
   {
     "name": "Sekolah Dyatmika",
@@ -91,7 +101,9 @@
     "distKm": 21,
     "distMin": 45,
     "ageMin": 3,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.6519372,
+    "lng": 115.265773
   },
   {
     "name": "Canggu Community School",
@@ -107,7 +119,9 @@
     "distKm": 4,
     "distMin": 10,
     "ageMin": 3,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.6628815,
+    "lng": 115.1481005
   },
   {
     "name": "The Garden Early Learning Centre",
@@ -123,7 +137,9 @@
     "distKm": 3,
     "distMin": 10,
     "ageMin": 0.5,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.6542154,
+    "lng": 115.1424746
   },
   {
     "name": "The Anak Atelier",
@@ -139,7 +155,9 @@
     "distKm": 25,
     "distMin": 55,
     "ageMin": 1.5,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.8164219,
+    "lng": 115.1536589
   },
   {
     "name": "Little Stars",
@@ -155,7 +173,9 @@
     "distKm": 21,
     "distMin": 45,
     "ageMin": 1.5,
-    "ageMax": 10
+    "ageMax": 10,
+    "lat": -8.7005239,
+    "lng": 115.2553596
   },
   {
     "name": "Pelangi School",
@@ -171,7 +191,9 @@
     "distKm": 27,
     "distMin": 55,
     "ageMin": 3,
-    "ageMax": 12
+    "ageMax": 12,
+    "lat": -8.5367729,
+    "lng": 115.2669367
   },
   {
     "name": "Sunrise School Bali",
@@ -187,7 +209,9 @@
     "distKm": 8,
     "distMin": 20,
     "ageMin": 1.5,
-    "ageMax": 15
+    "ageMax": 15,
+    "lat": -8.668533,
+    "lng": 115.172767
   },
   {
     "name": "Lycée Français de Bali",
@@ -203,7 +227,9 @@
     "distKm": 6,
     "distMin": 15,
     "ageMin": 3,
-    "ageMax": 15
+    "ageMax": 15,
+    "lat": -8.6692663,
+    "lng": 115.1555714
   },
   {
     "name": "Sekolah Montessori Erdkinder Bali",
@@ -219,7 +245,9 @@
     "distKm": 33,
     "distMin": 70,
     "ageMin": 3,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.5076166,
+    "lng": 115.2963614
   },
   {
     "name": "Balu Kids Bali",
@@ -235,7 +263,9 @@
     "distKm": 28,
     "distMin": 60,
     "ageMin": 1.5,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.5533385,
+    "lng": 115.2851814
   },
   {
     "name": "Sekolah Jembatan Budaya",
@@ -251,7 +281,9 @@
     "distKm": 12,
     "distMin": 30,
     "ageMin": 5,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.7061369,
+    "lng": 115.1839063
   },
   {
     "name": "Doremi Preschool & Santosa Intercultural School",
@@ -267,7 +299,9 @@
     "distKm": 18,
     "distMin": 40,
     "ageMin": 2,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.6890703,
+    "lng": 115.2377569
   },
   {
     "name": "Trihita Alam Eco School",
@@ -283,7 +317,9 @@
     "distKm": 19,
     "distMin": 45,
     "ageMin": 1.5,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.6968994,
+    "lng": 115.2407376
   },
   {
     "name": "Sekolah HighScope Indonesia Denpasar",
@@ -299,7 +335,9 @@
     "distKm": 15,
     "distMin": 35,
     "ageMin": 2,
-    "ageMax": 15
+    "ageMax": 15,
+    "lat": -8.684076,
+    "lng": 115.22006
   },
   {
     "name": "TK Bali Bestari",
@@ -315,7 +353,9 @@
     "distKm": 11,
     "distMin": 25,
     "ageMin": 4,
-    "ageMax": 12
+    "ageMax": 12,
+    "lat": -8.6393064,
+    "lng": 115.1976736
   },
   {
     "name": "TK Harapan Nusantara",
@@ -331,7 +371,9 @@
     "distKm": 11,
     "distMin": 25,
     "ageMin": 4,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.6209232,
+    "lng": 115.1890595
   },
   {
     "name": "TK Bhuwana Sari",
@@ -347,7 +389,9 @@
     "distKm": 14,
     "distMin": 30,
     "ageMin": 4,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.6462077,
+    "lng": 115.2172026
   },
   {
     "name": "Bali Public School (TK/SD)",
@@ -363,7 +407,9 @@
     "distKm": 17,
     "distMin": 40,
     "ageMin": 4,
-    "ageMax": 12
+    "ageMax": 12,
+    "lat": -8.6654567,
+    "lng": 115.2341131
   },
   {
     "name": "Cheeky Monkeys Learning Centre",
@@ -379,7 +425,9 @@
     "distKm": 22,
     "distMin": 45,
     "ageMin": 1.5,
-    "ageMax": 10
+    "ageMax": 10,
+    "lat": -8.6895555,
+    "lng": 115.2635194
   },
   {
     "name": "Umalas Kids Club",
@@ -395,7 +443,9 @@
     "distKm": 6,
     "distMin": 15,
     "ageMin": 0.5,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.6658132,
+    "lng": 115.161314
   },
   {
     "name": "Guidepost Montessori AYANA Bali",
@@ -411,7 +461,9 @@
     "distKm": 21,
     "distMin": 45,
     "ageMin": 2,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.7886516,
+    "lng": 115.1479293
   },
   {
     "name": "Australian Independent School Bali (AIS)",
@@ -427,7 +479,9 @@
     "distKm": 12,
     "distMin": 25,
     "ageMin": 3,
-    "ageMax": 18
+    "ageMax": 18,
+    "lat": -8.6979127,
+    "lng": 115.1839679
   },
   {
     "name": "Sekolah Lentera Kasih & Lollypop Preschool",
@@ -443,7 +497,9 @@
     "distKm": 8,
     "distMin": 20,
     "ageMin": 2,
-    "ageMax": 15
+    "ageMax": 15,
+    "lat": -8.6607719,
+    "lng": 115.1753409
   },
   {
     "name": "TK Negeri Pembina Denpasar",
@@ -459,6 +515,8 @@
     "distKm": 13,
     "distMin": 30,
     "ageMin": 4,
-    "ageMax": 6
+    "ageMax": 6,
+    "lat": -8.6362645,
+    "lng": 115.2111507
   }
 ]
