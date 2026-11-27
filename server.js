@@ -172,6 +172,12 @@ async function api(req, res, url) {
     try { return json(res, 200, store.updateSchool(mm[1], JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
   }
   if (mm && m === "DELETE") return json(res, store.deleteSchool(mm[1]) ? 200 : 404, { ok: true });
+  if (p === "/api/changelog" && m === "GET") {
+    if (!isAdmin(req)) return json(res, 401, { error: "Nicht angemeldet" });
+    let text = "";
+    try { text = fs.readFileSync(path.join(ROOT, "CHANGELOG.md"), "utf8"); } catch (e) {}
+    return json(res, 200, { text });
+  }
   if (p === "/api/export" && m === "GET") {
     res.writeHead(200, { "Content-Type": "application/json", "Content-Disposition": 'attachment; filename="larissa-backup-' + new Date().toISOString().slice(0, 10) + '.json"' });
     return res.end(JSON.stringify(store.exportAll(), null, 1));

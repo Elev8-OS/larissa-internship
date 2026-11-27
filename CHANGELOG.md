@@ -1,0 +1,38 @@
+# Changelog
+
+Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird bei jedem Commit nachgeführt.
+
+## 28.11.2026
+
+### Backend
+- Drag & Drop: Schule am Griff ⠿ ziehen, links erscheinen Blasen für Priorität und Status, loslassen setzt den Wert. Neue Filter (Suche, Status, Priorität, Aktivität, Kontakt, Nachfassen fällig) und dieser Changelog als eigener Reiter.
+- `07fadf4` 22 weitere Bali-Schulen vorerfasst (insgesamt 29), Priorität 1 bis 3 mit Sortierung und Filter.
+- `63b3981` WhatsApp-Nummern bei den Schulen. «Nachfassen» öffnet direkt den Chat.
+- `e61bffe` Teilen-Register: WhatsApp-Nummer der Person, direkter Chat-Link.
+- `abf7c0a` Teilen-Register: Personen erfassen, die die Seite weiterleiten sollen, mit eigenem Link und Statistik.
+- `7c4a396` Button «Nachfassen» mit fertigem WhatsApp-Text in der Sprache der Schule.
+- `da90642` Sieben Schulen mit «Warum diese Schule»-Absatz vorerfasst, Button «Mail öffnen» mit Download-Links.
+- `2bf07eb` Admin-Dashboard, persönliche Schul-Links, anonyme Statistik, Brief-PDFs pro Schule.
+- `18f3af5` Technische Anpassung für Railway (Node 20, pdfkit 0.15.2).
+
+### Dokumente
+- `ff9efdd` Unterschrift von Larissa auf allen Motivationsschreiben (allgemein und pro Schule).
+- `cac500a` Word-Versionen entfernt, nur noch PDFs.
+- `3b74296` Lebenslauf mit Foto, Kursanbieter als «Elevate Villas Bali».
+- `86d35ce` Formeller Lebenslauf und Motivationsschreiben auf Englisch, Deutsch und Indonesisch.
+
+### Website
+- `6dbe65f`, `9dd3eb5`, `448edf5`, `f18cdcf` Impressum, Datenschutz und Haftungsausschluss (EN/DE/ID), unscheinbar im Fussbereich.
+- `d113205` Begrüssungsvideo von Larissa unter dem Seitenanfang.
+- `7c4a396` Abschnitt «15-Minuten-Videogespräch» (EN/DE/ID).
+- `d85a609` Schweizer Schultypen mit englischen und indonesischen Begriffen, Deutsch als Untertitel.
+- `8112185` Videos und Bilder laden auch auf den persönlichen Seiten.
+- `00da081` Porträt vergrössern per Klick.
+- `a033eff` Favicon und Touch-Icon.
+- `638b82e` Porträt im Kopfbereich und im Kontakt.
+- `812eec5` Layout: ausgerichtete Sprachkarten, kein seitliches Scrollen, Ich-Perspektive.
+- `df75dd8` Abschnitt zur Nutzung von KI.
+- `b42d821` WhatsApp-Button, Link pro Schule, Teilen-Button, Vorschaubild.
+- `de8f5da` Kürzere Seite, Video im Kopfbereich, Bali-Clips.
+- `df6658a` Erste Version der Seite auf Englisch, Deutsch und Indonesisch mit Node-Server.
+- `a745a64` Repository angelegt.
