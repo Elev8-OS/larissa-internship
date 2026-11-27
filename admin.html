@@ -44,7 +44,7 @@ main{padding:18px 0 80px}
 select.st{width:auto;margin-left:4px;border:1.5px solid var(--line);border-radius:10px;padding:7px 8px;background:#fff}
 .grip{display:inline-block;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--muted);font-size:24px;line-height:1;padding:4px 8px 4px 0;vertical-align:middle}
 body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
-.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--moss);color:#fff;padding:8px 14px;border-radius:99px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:68vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:var(--moss);color:#fff;padding:8px 14px;border-radius:99px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);max-width:68vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dz{position:fixed;left:8px;top:74px;z-index:50;display:flex;flex-direction:column;gap:6px;background:rgba(244,246,239,.97);border:1px solid var(--line);border-radius:18px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:calc(100vh - 90px);overflow:hidden}
 .dz small{font-weight:800;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin:4px 6px 0}
 .bub{padding:9px 14px;border-radius:99px;border:2px solid var(--line);background:#fff;font-weight:700;font-size:14px;white-space:nowrap;transition:transform .1s}
@@ -213,7 +213,7 @@ function drag(grip,s,isP){
     function bub(kind,val,label,cur){ return h("div",{class:"bub"+(cur?" cur":""),"data-k":kind,"data-v":val},[label]); }
     function start(){
       on=true; document.body.classList.add("dragging");
-      ghost=h("div",{class:"ghost"},[s.name]);
+      ghost=h("div",{class:"dghost"},[s.name]);
       var kids=[];
       if(!isP){ kids.push(h("small",{},["Priorität"])); [[1,"P1 · sehr passend"],[2,"P2 · passend"],[3,"P3 · Plan C"],[0,"Ohne Priorität"]].forEach(function(o){ kids.push(bub("priority",o[0],o[1],(s.priority||0)===o[0])); }); }
       kids.push(h("small",{},["Status"]));
