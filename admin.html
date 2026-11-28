@@ -468,7 +468,7 @@ function schoolCard(s){
       h("span",{},["Ø Zeit ",h("b",{},[dur(t.avgActive)])]),h("span",{},["Ø Scroll ",h("b",{},[t.avgScroll+"%"])]),h("span",{},["zuletzt ",h("b",{},[ago(t.last)])]),
       t.uniq>1?h("span",{class:"badge hot"},["Wurde wohl weitergeleitet"]):null]):h("div",{class:"stats sub"},["Noch nicht geöffnet. Link: "+link(s)]),
     chips.length?h("div",{class:"chips"},chips):null,
-    s.note?h("div",{class:"sub"},["Persönlicher Absatz: "+(s.note.length>110?s.note.slice(0,110)+"…":s.note)]):null,
+    s.note?(function(){ var full=false, short="Persönlicher Absatz: "+(s.note.length>110?s.note.slice(0,110)+"…":s.note), long="Persönlicher Absatz: "+s.note, d=h("div",{class:"sub",style:s.note.length>110?"cursor:pointer":"",title:s.note.length>110?"Antippen zum Lesen":""},[short]); if(s.note.length>110) d.onclick=function(e){ e.stopPropagation(); full=!full; d.textContent=full?long+" (zuklappen)":short; }; return d; })():null,
     distLine(s),
     noteBox(s),
     extras(s),
@@ -543,7 +543,7 @@ function edit(s,kind){
     .concat(isP?[]:[h("div",{class:"two"},[h("div",{},field("Kontaktperson","contactName",inp("contactName"))),h("div",{},field("Anrede","salutation",sel("salutation",{team:"Team / unbekannt",ms:"Frau / Ibu / Ms",mr:"Herr / Bapak / Mr"})))])])
     .concat(F("E-Mail der Schule","contactEmail",inp("contactEmail","email")))
     .concat(F("Priorität (1 = zuerst anfragen)","priority",sel("priority",{0:"Keine",1:"1 · sehr passend",2:"2 · passend",3:"3 · Plan C"}))).concat(F("Sprache der Seite und des Briefs","lang",sel("lang",LN)))
-    .concat(F("Persönlicher Absatz (erscheint auf der Seite und im Brief)","note",h("textarea",{},[s.note||""]),"In der oben gewählten Sprache schreiben. Zum Beispiel, was dich genau an dieser Schule begeistert."))
+    .concat(F("Persönlicher Absatz (erscheint auf der Seite und im Brief)","note",h("textarea",{style:"min-height:150px"},[s.note||""]),"In der oben gewählten Sprache schreiben. Zum Beispiel, was dich genau an dieser Schule begeistert."))
     .concat(F("Status","status",sel("status",STATUS)))
     .concat(F(isP?"Notiz (z. B. wie du die Person kennst)":"Interne Notiz (nur für dich)","internal",h("textarea",{style:"min-height:60px"},[s.internal||""])))
     .concat([h("div",{class:"err",id:"ferr"}),h("div",{class:"row"},[
