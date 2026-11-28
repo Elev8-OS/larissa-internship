@@ -160,9 +160,36 @@ async function api(req, res, url) {
     return json(res, 200, { ok: true }, { "Set-Cookie": cookie });
   }
   if (p === "/api/logout" && m === "POST") return json(res, 200, { ok: true }, { "Set-Cookie": COOKIE + "=; Path=/; HttpOnly; Max-Age=0" });
+  if (p === "/api/import-contacts" && m === "POST") {
+    const tok = process.env.CONTACTS_TOKEN || "";
+    const given = String(new URL(req.url, "http://x").searchParams.get("t") || req.headers["x-token"] || "");
+    if (limited("ic:" + ip(req), 20, 60000)) return json(res, 429, { error: "Zu viele Versuche" });
+    if (tok.length < 24 || given.length !== tok.length || !crypto.timingSafeEqual(Buffer.from(given), Buffer.from(tok))) return json(res, 403, { error: "Zugang abgelehnt" });
+    let raw = ""; try { raw = await readBody(req, 300000); } catch (e) { return json(res, 400, { error: "Zu gross" }); }
+    let items = [];
+    const t0 = raw.trim();
+    if (/^[\[{]/.test(t0)) { try { let j = JSON.parse(t0); if (!Array.isArray(j)) j = j.contacts || [j]; items = j.map((c) => ({ name: c.name || c.Name || "", phone: c.phone || c.Phone || c.tel || "" })); } catch (e) { return json(res, 400, { error: "Ungültiges JSON" }); } }
+    else items = t0.split(/\r?\n/).map((l) => l.split(/[|;\t]/)).map((a) => ({ name: (a[0] || "").trim(), phone: (a[1] || "").trim() }));
+    const digits = (x) => String(x || "").replace(/\D/g, "");
+    const people = store.listSchools().filter((x) => x.kind === "person");
+    const seenN = new Set(people.map((x) => x.name.toLowerCase())), seenP = new Set(people.map((x) => digits(x.phone)).filter((x) => x.length > 6));
+    const out = { added: [], skipped: [] };
+    for (const c of items.slice(0, 500)) {
+      const name = String(c.name || "").replace(/\s+/g, " ").trim().slice(0, 90), phone = String(c.phone || "").replace(/[^\d+ ()-]/g, "").trim().slice(0, 30), d = digits(phone);
+      if (!name) continue;
+      if (seenN.has(name.toLowerCase()) || (d.length > 6 && seenP.has(d))) { out.skipped.push(name); continue; }
+      try { store.createSchool({ kind: "person", name, phone, lang: "en", salutation: "team" }, true); seenN.add(name.toLowerCase()); if (d.length > 6) seenP.add(d); out.added.push(name); } catch (e) { out.skipped.push(name); }
+    }
+    const nocode = out.added.filter((n) => { const c = items.find((x) => String(x.name).replace(/\s+/g, " ").trim() === n); return c && c.phone && !/^\s*(\+|00)/.test(c.phone); });
+    return json(res, 200, Object.assign({ message: out.added.length + " neu angelegt, " + out.skipped.length + " übersprungen" + (nocode.length ? ". Ohne Landesvorwahl (kein WhatsApp-Link): " + nocode.join(", ") : "") }, out, { nocode }));
+  }
   if (!isAdmin(req)) return json(res, 401, { error: "Nicht angemeldet" });
   if (m !== "GET" && !/application\/json/.test(req.headers["content-type"] || "")) return json(res, 415, { error: "JSON erwartet" });
 
+  if (p === "/api/contacts-setup" && m === "GET") {
+    const tok = process.env.CONTACTS_TOKEN || "";
+    return json(res, 200, { ready: tok.length >= 24, url: tok.length >= 24 ? "https://" + (req.headers["x-forwarded-host"] || req.headers.host) + "/api/import-contacts?t=" + tok : "" });
+  }
   if (p === "/api/schools" && m === "GET") {
     const st = store.stats();
     return json(res, 200, { checklist: store.getChecklist(), schools: store.listSchools().map((s) => Object.assign({}, s, { stats: st[s.token] || null })), general: st[""] || null, origin: origin(req) });

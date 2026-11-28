@@ -5,7 +5,8 @@ Alle Änderungen an Website und Backend, neueste zuerst. Dieses Dokument wird be
 ## 28.11.2026
 
 ### Backend
-- Knopf «✨ Texte neu» in der Schulliste: Claude schreibt die persönlichen Absätze aller Schulen im Status Entwurf neu. Alte Texte bleiben im Protokoll und in einer Sicherungsdatei.
+- Kontakte per iPhone-Kurzbefehl ins Teilen-Register: Zugang `/api/import-contacts` mit geheimem Schlüssel (`CONTACTS_TOKEN`), Anleitung im Teilen-Register. Neue Personen: WhatsApp-Nummer, Sprache Englisch, Duplikate werden übersprungen.
+- `5498bd0` Knopf «✨ Texte neu» in der Schulliste: Claude schreibt die persönlichen Absätze aller Schulen im Status Entwurf neu. Alte Texte bleiben im Protokoll und in einer Sicherungsdatei.
 - `dd4a315` Persönlicher Absatz in der Schulliste antippbar: klappt auf den ganzen Text auf und wieder zu. Das Textfeld im Formular ist grösser.
 - `729f452` Import deutlich ausgebaut: Mit API-Key recherchiert Claude die Schule per Websuche (Kontakt, Adresse, Alter, Besonderheiten, Hinweise) und schreibt einen konkreten Absatz. Zusätzlich robustere Seitenabfrage und Protokoll der Abrufe.
 - `868138b` Import auch mit der Website der Schule statt Google-Maps-Link: Name, Adresse, Kontakt, Standort und Distanz werden von dort gelesen.
