@@ -195,8 +195,8 @@ async function api(req, res, url) {
       if (!okHost(u)) {
         const hn = new URL(u).hostname;
         if (!/\./.test(hn) || /^(\d+\.){3}\d+$/.test(hn) || /^(localhost|.*\.(local|internal))$/i.test(hn)) throw new Error("Das ist keine gültige Website");
-        const ex = await Promise.race([enrich.enrich("", "", null, null, { site: new URL(u).origin }), new Promise((r) => setTimeout(() => r(null), 45000))]).catch(() => null);
-        if (!ex || !ex.website) throw new Error("Die Website konnte nicht gelesen werden. Bitte einen Google-Maps-Link versuchen.");
+        const ex = await Promise.race([enrich.enrich("", "", null, null, { site: new URL(u).origin }), new Promise((r) => setTimeout(() => r(null), 90000))]).catch(() => null);
+        if (!ex || (!ex.website && !ex.ai)) throw new Error("Die Website konnte nicht gelesen werden. Bitte einen Google-Maps-Link versuchen.");
         const nm = ex.siteName || "";
         console.log("website import:", nm, "->", [ex.website, ex.email, ex.phone, ex.address].join(" | "));
         let pos = null;
@@ -213,7 +213,7 @@ async function api(req, res, url) {
         if (gc) { found.lat = gc.lat; found.lng = gc.lng; found.approx = gc.approx; console.log("maps geocoded via", gc.src); }
         else console.error("maps geocode failed for:", found.name, "|", found.address);
       }
-      const extra = async (n, a) => { try { const x = n ? await Promise.race([enrich.enrich(n, a || "", found.lat, found.lng), new Promise((r) => setTimeout(() => r(null), 45000))]) : null; console.log("enrich:", n, "->", x ? [x.website, x.email, x.phone].join(" | ") : "nothing"); return x; } catch (e) { console.error("enrich failed", e.message); return null; } };
+      const extra = async (n, a) => { try { const x = n ? await Promise.race([enrich.enrich(n, a || "", found.lat, found.lng), new Promise((r) => setTimeout(() => r(null), 90000))]) : null; console.log("enrich:", n, "->", x ? [x.website, x.email, x.phone].join(" | ") : "nothing"); return x; } catch (e) { console.error("enrich failed", e.message); return null; } };
       if (!found.lat && (found.name || found.address)) return json(res, 200, { extra: await extra(found.name, found.address), name: found.name, address: found.address || "", nopos: true, dup: (store.findDuplicate({ name: found.name }) || {}).name || "" });
       if (!found.lat) throw new Error("Kein Standort im Link gefunden (Ende: " + found.trail + "). Tipp: Koordinaten wie «-8.65, 115.14» oder den langen Link aus dem Browser einfügen.");
       let address = found.address || "";
