@@ -110,7 +110,7 @@ textarea{min-height:90px;resize:vertical}
 "use strict";
 var app=document.getElementById("app"), DATA=null, OPEN={};
 function h(tag,attrs,kids){ var e=document.createElement(tag); for(var k in (attrs||{})){ var v=attrs[k]; if(k==="class")e.className=v; else if(k.slice(0,2)==="on")e.addEventListener(k.slice(2),v); else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v); } [].concat(kids==null?[]:kids).forEach(function(c){ if(c==null||c===false)return; e.appendChild(typeof c==="string"||typeof c==="number"?document.createTextNode(String(c)):c); }); return e; }
-function toast(t){ var el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); setTimeout(function(){el.classList.remove("on")},1800); }
+function toast(t,ms){ var el=document.getElementById("toast"); el.textContent=t; el.classList.add("on"); clearTimeout(toast.t); toast.t=setTimeout(function(){el.classList.remove("on")},ms||1800); }
 function api(method,url,body){ return fetch(url,{method:method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined}).then(function(r){ return r.json().catch(function(){return{}}).then(function(j){ if(!r.ok){ var e=new Error(j.error||("Fehler "+r.status)); e.status=r.status; throw e; } return j; }); }); }
 function copy(text,msg){ try{ navigator.clipboard.writeText(text).then(function(){toast(msg||"Kopiert")},function(){fallback()}); }catch(e){fallback()} function fallback(){ var t=h("textarea",{},[text]); document.body.appendChild(t); t.select(); try{document.execCommand("copy");toast(msg||"Kopiert");}catch(e){toast("Kopieren nicht möglich");} t.remove(); } }
 function dur(s){ s=Math.round(s||0); return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)+" min"; }
@@ -226,7 +226,8 @@ function render(){
     selF("ct","Kontakt",[["","Alle"],["mail","Mit E-Mail"],["wa","Nur WhatsApp"],["none","Kein Kontakt"]])]),
     h("div",{class:"row",style:"align-items:center"},[h("label",{class:"chk"},[dueCb," Nachfassen fällig (gesendet vor 7+ Tagen)"]),
       h("button",{class:"btn sm line",onclick:function(){ F={q:"",st:"",pr:"",ac:"",ct:"",di:"",ag:"",due:false}; SO="prio"; render(); }},["Zurücksetzen"]),
-      isP?null:h("button",{class:"btn sm"+(SELMODE?"":" line"),onclick:function(){ SELMODE=!SELMODE; SEL={}; render(); }},[SELMODE?"☑ Auswahl beenden":"☑ Mehrere auswählen"])])]);
+      isP?null:h("button",{class:"btn sm"+(SELMODE?"":" line"),onclick:function(){ SELMODE=!SELMODE; SEL={}; render(); }},[SELMODE?"☑ Auswahl beenden":"☑ Mehrere auswählen"]),
+      isP?null:h("button",{class:"btn sm line",onclick:function(){ if(!confirm("Persönliche Absätze aller Schulen im Status «Entwurf» mit Claude neu schreiben? Bereits versendete Schulen bleiben unberührt. Die alten Texte werden im Protokoll und in einer Sicherungsdatei gespeichert. Das dauert einige Minuten.")) return; var t=toast; api("POST","/api/rewrite-notes",{}).then(function poll(r){ if(r&&r.running){ toast("Texte neu: "+r.done+" von "+r.total+(r.current?" ("+r.current+")":""),5000); setTimeout(function(){ api("GET","/api/rewrite-notes").then(poll); },4000); } else if(r){ toast("Fertig: "+(r.done-r.failed)+" neu geschrieben, "+r.failed+" nicht möglich",6000); load(); } }).catch(function(e){ toast(e.message); }); }},["✨ Texte neu"])])]);
   fill();
   app.replaceChildren(head,h("main",{},[h("div",{class:"wrap"},[tabs,cards,bar,count,listBox,SELMODE&&!isP?qbar(function(){ return vis; }):null])]));
 }

@@ -7,6 +7,7 @@ const crypto = require("crypto");
 const store = require("./lib/store");
 const geo = require("./lib/geo");
 const enrich = require("./lib/enrich");
+const REWRITE = { running: false, total: 0, done: 0, failed: 0, current: "", backup: "" };
 const { buildLetter } = require("./lib/letter");
 
 const PORT = process.env.PORT || 3000;
@@ -176,6 +177,31 @@ async function api(req, res, url) {
   if (mm && m === "DELETE") return json(res, store.deleteSchool(mm[1]) ? 200 : 404, { ok: true });
   if (p === "/api/checklist" && m === "PUT") {
     try { return json(res, 200, store.setChecklist(JSON.parse(await readBody(req, 8192)))); } catch (e) { return json(res, 400, { error: e.message }); }
+  }
+  if (p === "/api/rewrite-notes" && (m === "GET" || m === "POST")) {
+    if (!isAdmin(req)) return json(res, 401, { error: "Nicht angemeldet" });
+    if (m === "GET") return json(res, 200, REWRITE);
+    if (REWRITE.running) return json(res, 200, REWRITE);
+    if (!/^sk-ant-/.test(process.env.ANTHROPIC_API_KEY || "")) return json(res, 400, { error: "Kein gültiger ANTHROPIC_API_KEY auf dem Server gesetzt" });
+    const list = store.listSchools().filter((x) => x.kind !== "person" && (x.status === "draft" || !x.status));
+    Object.assign(REWRITE, { running: true, total: list.length, done: 0, failed: 0, current: "", started: Date.now(), backup: "" });
+    (async () => {
+      const bk = [];
+      for (const x of list) {
+        REWRITE.current = x.name;
+        try {
+          const ai = await enrich.askClaude(fetch, x.name, x.address || "", "", {}, { lang: x.lang || "en", context: x.internal || "", oldNote: x.note || "" });
+          if (ai && ai.note) {
+            bk.push({ id: x.id, name: x.name, old: x.note || "" });
+            store.updateSchool(x.id, { note: ai.note, log: (x.log || []).concat([{ t: Date.now(), x: "Absatz neu geschrieben. Vorher: " + (x.note || "(leer)").slice(0, 330) }]) });
+          } else REWRITE.failed++;
+        } catch (e) { REWRITE.failed++; console.error("rewrite failed", x.name, e.message); }
+        REWRITE.done++;
+      }
+      try { const fn = "notes-backup-" + Date.now() + ".json"; require("fs").writeFileSync(require("path").join(process.env.DATA_DIR || "data", fn), JSON.stringify(bk, null, 1)); REWRITE.backup = fn; } catch (e) {}
+      REWRITE.running = false; REWRITE.current = "";
+    })();
+    return json(res, 200, REWRITE);
   }
   if (p === "/api/maps" && m === "POST") {
     try {
