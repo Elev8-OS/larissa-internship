@@ -192,7 +192,19 @@ async function api(req, res, url) {
       }
       if (!/^https?:\/\//i.test(u)) throw new Error("Bitte einen Google-Maps-Link oder Koordinaten einfügen");
       const okHost = (x) => /(^|\.)(google\.[a-z.]+|goo\.gl|maps\.app\.goo\.gl)$/i.test(new URL(x).hostname);
-      if (!okHost(u)) throw new Error("Das ist kein Google-Maps-Link");
+      if (!okHost(u)) {
+        const hn = new URL(u).hostname;
+        if (!/\./.test(hn) || /^(\d+\.){3}\d+$/.test(hn) || /^(localhost|.*\.(local|internal))$/i.test(hn)) throw new Error("Das ist keine gültige Website");
+        const ex = await Promise.race([enrich.enrich("", "", null, null, { site: new URL(u).origin }), new Promise((r) => setTimeout(() => r(null), 45000))]).catch(() => null);
+        if (!ex || !ex.website) throw new Error("Die Website konnte nicht gelesen werden. Bitte einen Google-Maps-Link versuchen.");
+        const nm = ex.siteName || "";
+        console.log("website import:", nm, "->", [ex.website, ex.email, ex.phone, ex.address].join(" | "));
+        let pos = null;
+        if (nm || ex.address) { try { pos = await geo.geocode(nm, ex.address || ""); } catch (e) {} }
+        if (pos && !geo.inID(pos.lat, pos.lng)) pos = null;
+        const dupw = store.findDuplicate({ name: nm, lat: pos && pos.lat, lng: pos && pos.lng });
+        return json(res, 200, Object.assign({ name: nm, address: ex.address || "", extra: ex, dup: dupw ? dupw.name : "", nopos: !pos, approx: pos && pos.approx }, pos ? Object.assign({ lat: pos.lat, lng: pos.lng }, geo.fromHome(pos.lat, pos.lng)) : {}));
+      }
       const found = await geo.resolveMaps(u, okHost);
       if (!found.lat) console.error("maps lookup failed:", found.trail);
       if (found.lat && !geo.inID(found.lat, found.lng)) { found.lat = null; }
