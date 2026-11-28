@@ -169,7 +169,10 @@ async function api(req, res, url) {
     let items = [];
     const t0 = raw.trim();
     if (/^[\[{]/.test(t0)) { try { let j = JSON.parse(t0); if (!Array.isArray(j)) j = j.contacts || [j]; items = j.map((c) => ({ name: c.name || c.Name || "", phone: c.phone || c.Phone || c.tel || "" })); } catch (e) { return json(res, 400, { error: "Ungültiges JSON" }); } }
-    else items = t0.split(/\r?\n/).map((l) => l.split(/[|;\t]/)).map((a) => ({ name: (a[0] || "").trim(), phone: (a[1] || "").trim() }));
+    else items = t0.split(/\r?\n/).map((l) => l.split(/[|;\t]/).map((x) => x.trim())).map((a) => {
+      const last = a.length > 1 ? a[a.length - 1] : "", isPh = last.replace(/\D/g, "").length >= 6;
+      return { name: (isPh ? a.slice(0, -1) : a).filter(Boolean).join(" "), phone: isPh ? last : "" };
+    }).filter((c) => c.name && !/^[\d+\s()-]+$/.test(c.name));
     const digits = (x) => String(x || "").replace(/\D/g, "");
     const people = store.listSchools().filter((x) => x.kind === "person");
     const seenN = new Set(people.map((x) => x.name.toLowerCase())), seenP = new Set(people.map((x) => digits(x.phone)).filter((x) => x.length > 6));
